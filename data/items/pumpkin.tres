@@ -7,4 +7,4 @@
 script = ExtResource("2_j7t5u")
 display_name = "Pumpkin"
 icon = ExtResource("1_3wn73")
-sell_price = 150
+base_value = 150

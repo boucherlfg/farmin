@@ -7,4 +7,4 @@
 script = ExtResource("2_tuv8g")
 display_name = "Turnip"
 icon = ExtResource("1_mc8h8")
-sell_price = 25
+base_value = 25

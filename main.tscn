@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/shop.tscn" id="18_h8e4i"]
 [ext_resource type="PackedScene" path="res://scenes/workshop.tscn" id="90_wkshp"]
 [ext_resource type="PackedScene" path="res://scenes/tree.tscn" id="19_4lmeg"]
+[ext_resource type="PackedScene" path="res://scenes/board.tscn" id="91_board"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="20_0cp0l"]
 [ext_resource type="Script" path="res://scripts/cursor.gd" id="22_gngh3"]
 [ext_resource type="Script" uid="uid://b5jp8lf3s52qq" path="res://scripts/hud.gd" id="23_0n3wm"]
@@ -127,6 +128,9 @@ y_sort_enabled = true
 
 [node name="Workshop" parent="Objects" instance=ExtResource("90_wkshp")]
 position = Vector2(256, 96)
+
+[node name="TaskBoard" parent="Objects" instance=ExtResource("91_board")]
+position = Vector2(320, 96)
 
 [node name="Shop" parent="Objects" instance=ExtResource("18_h8e4i")]
 position = Vector2(192, 96)

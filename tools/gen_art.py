@@ -381,3 +381,12 @@ for x, y in ((5, 2), (6, 2), (7, 2), (8, 2), (9, 2), (10, 3), (11, 3), (12, 4), 
 for x, y in ((6, 3), (7, 3), (8, 3), (9, 3), (11, 4), (12, 5)): px(im, [(x, y)], "6c7684")
 px(im, [(7, 1), (8, 1)], "c8d0d8")
 outline(im); save(im, "icon_pickaxe")
+
+# ---------- task board (32x32): two posts, a cork board and pinned notes ----------
+im = new(32, 32)
+rect(im, 3, 14, 3, 17, "6b4423"); rect(im, 26, 14, 3, 17, "6b4423")
+rect(im, 1, 2, 30, 20, "8a5a2e"); rect(im, 3, 4, 26, 16, "c99a5b")
+for x, y, col in ((5, 6, "f4eed8"), (14, 5, "f4eed8"), (22, 7, "e8d890"), (7, 13, "e8d890"), (17, 12, "f4eed8")):
+    rect(im, x, y, 7, 6, col); px(im, [(x + 3, y)], "d0453a")
+    for ly in (2, 4): rect(im, x + 1, y + ly, 5, 1, "8a8a80")
+outline(im); save(im, "board")

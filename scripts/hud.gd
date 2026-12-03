@@ -84,6 +84,26 @@ func _draw() -> void:
 		text(game.shop_rect().position + Vector2(10, 82), "Click an item in your bar to sell it." if tip == "" else tip, 8,
 			Color(1, 1, 1, 0.7))
 
+	# task board: requests for vegetables
+	if game.board_open:
+		_panel("TASK BOARD  -  deliver vegetables for cash")
+		var tip := ""
+		for i in game.orders.size():
+			var o: Dictionary = game.orders[i]
+			var r: Rect2 = game.order_row(i)
+			var have: int = game.count_of(o.item)
+			var ok: bool = have >= o.n
+			draw_rect(r, Color(0, 0, 0, 0.55))
+			draw_rect(r, Color("ffd23f") if r.has_point(m) else Color(1, 1, 1, 0.25), false, 1.0)
+			draw_texture(o.item.icon, r.position + Vector2(1, 1), Color.WHITE if ok else Color(1, 1, 1, 0.55))
+			text(r.position + Vector2(22, 13), "%d x %s" % [o.n, o.item.display_name], 9)
+			text(r.position + Vector2(112, 13), "(have %d)" % have, 8, Color(0.5, 1, 0.5) if ok else Color(1, 1, 1, 0.6))
+			text(r.position + Vector2(168, 13), "$%d" % o.reward, 9, Color("ffd23f"))
+			if r.has_point(m):
+				tip = "Click to deliver." if ok else "Not enough yet."
+		text(game.shop_rect().position + Vector2(10, 94), "New requests show up over time." if tip == "" else tip, 8,
+			Color(1, 1, 1, 0.7))
+
 	# workshop menu: recipes
 	if game.workshop_open:
 		_panel("WORKSHOP  -  build tools")

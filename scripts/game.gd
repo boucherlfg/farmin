@@ -17,6 +17,8 @@ const ROCKS_PER_BOULDER := 3
 const MAX_BOULDERS := 150  ## hard limit
 const BOULDER_SPAWN_TIME := Vector2(60.0, 120.0)  ## seconds between new boulders
 const START_BOULDERS := 3
+const ORDER_COUNT := 3  ## requests on the task board
+const ORDER_TIME := Vector2(180.0, 300.0)  ## seconds before an unfilled request is replaced
 const REACH := 3.0  ## tiles
 const MAX_WILD := 24  ## wild plants on the map at once
 const WILD_SPAWN_TIME := Vector2(15.0, 35.0)  ## seconds between new wild plants
@@ -73,6 +75,8 @@ var inventory: Array[Dictionary] = [
 
 var shop_open := false
 var workshop_open := false
+var board_open := false
+var orders: Array[Dictionary] = []  ## {"item": ItemData, "n": int, "reward": int, "time": float}
 var menu_node: Node  ## the Shop or Workshop node that is currently open
 var toast := ""
 var toast_time := 0.0
@@ -96,6 +100,8 @@ func _ready() -> void:
 	wild_node.name = "Wild"
 	add_child(wild_node)
 	move_child(wild_node, crop_layer.get_index() + 1)  # above the ground, below the objects
+	for i in ORDER_COUNT:
+		orders.append(_new_order())
 	for i in START_BOULDERS:
 		_spawn_boulder()
 	for i in MAX_WILD / 2:
@@ -115,6 +121,10 @@ func _process(delta: float) -> void:
 		wild_timer = randf_range(WILD_SPAWN_TIME.x, WILD_SPAWN_TIME.y)
 		if wild.size() < MAX_WILD:
 			_spawn_wild_plant()
+	for i in orders.size():
+		orders[i].time -= delta
+		if orders[i].time <= 0.0:
+			orders[i] = _new_order()
 	boulder_timer -= delta
 	if boulder_timer <= 0.0:
 		boulder_timer = randf_range(BOULDER_SPAWN_TIME.x, BOULDER_SPAWN_TIME.y)
@@ -133,7 +143,7 @@ func ground_kind(c: Vector2i) -> int:
 	return Kind.NONE
 
 func menu_open() -> bool:
-	return shop_open or workshop_open
+	return shop_open or workshop_open or board_open
 
 func target_tile() -> Vector2i:
 	return Vector2i((get_global_mouse_position() / T).floor())
@@ -184,6 +194,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not hit:
 			workshop_open = false
 		return
+	if board_open and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var hit := shop_rect().has_point(event.position)
+		for i in orders.size():
+			if order_row(i).has_point(event.position):
+				deliver(i)
+		for i in INV_SIZE:
+			if slot_rect(i).has_point(event.position):
+				hit = true
+		if not hit:
+			board_open = false
+		return
 	if shop_open and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var hit := shop_rect().has_point(event.position)
 		for i in menu_node.shop_items.size():
@@ -208,6 +229,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if k == KEY_ESCAPE or k == KEY_E or k == KEY_SPACE:
 			shop_open = false
 			workshop_open = false
+			board_open = false
 		return
 	if k >= KEY_1 and k <= KEY_9:
 		slot = k - KEY_1
@@ -233,11 +255,16 @@ func slot_rect(i: int) -> Rect2:
 
 func shop_rect() -> Rect2:
 	var vp := get_viewport_rect().size
-	return Rect2(vp.x / 2.0 - 110, vp.y / 2.0 - 45, 220, 90)
+	return Rect2(vp.x / 2.0 - 110, vp.y / 2.0 - 50, 220, 100)
 
 ## Slot i of the shop's stock, laid out like the inventory bar (20px slots, 22px pitch).
 func shop_slot(i: int) -> Rect2:
 	return Rect2(shop_rect().position + Vector2(8 + i * 22, 28), Vector2(20, 20))
+
+## Row i of the task board's list of requests.
+func order_row(i: int) -> Rect2:
+	var r := shop_rect()
+	return Rect2(r.position + Vector2(6, 25 + i * 20), Vector2(r.size.x - 12, 18))
 
 func shop_row(i: int) -> Rect2:
 	var r := shop_rect()
@@ -259,6 +286,9 @@ func use() -> void:
 				menu_node = n
 			"workshop":
 				workshop_open = true
+				menu_node = n
+			"board":
+				board_open = true
 				menu_node = n
 			"water_source":
 				if item and item.tool_kind == "can":
@@ -346,6 +376,23 @@ func _spawn_wild_sprout() -> void:
 				and not wild.has(t) and t != player_tile:
 			_plant_tree(t)
 			return
+
+func _new_order() -> Dictionary:
+	var item: ItemData = WILD_SEEDS.pick_random().crop.produce
+	var n := randi_range(2, 6) if item.base_value < 50 else randi_range(1, 4)
+	var reward := int(round(n * item.base_value * randf_range(1.3, 1.8) / 5.0)) * 5
+	return {"item": item, "n": n, "reward": reward, "time": randf_range(ORDER_TIME.x, ORDER_TIME.y)}
+
+## Hand in the vegetables for request i and collect the money.
+func deliver(i: int) -> void:
+	var o: Dictionary = orders[i]
+	if count_of(o.item) < o.n:
+		say("You need %d %s." % [o.n, o.item.display_name.to_lower()])
+		return
+	remove_item(o.item, o.n)
+	money += o.reward
+	orders[i] = _new_order()
+	say("Delivered! +$%d" % o.reward)
 
 func boulder_count() -> int:
 	var n := 0

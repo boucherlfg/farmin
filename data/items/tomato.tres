@@ -7,4 +7,4 @@
 script = ExtResource("2_ibq12")
 display_name = "Tomato"
 icon = ExtResource("1_23xjw")
-sell_price = 70
+base_value = 70

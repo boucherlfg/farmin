@@ -10,3 +10,4 @@ extends Resource
 @export var crop: CropData  ## set on seeds: the crop planted on tilled soil
 @export var plants_tree := false  ## set on acorns: plants a sapling on grass
 @export var place_scene: PackedScene  ## set on placeable items: scene put on a grass tile
+@export var base_value := 0  ## vegetables: what the task board pays per unit (they can't be sold)

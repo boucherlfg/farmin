@@ -7,4 +7,4 @@
 script = ExtResource("2_503lh")
 display_name = "Wheat"
 icon = ExtResource("1_5hqkh")
-sell_price = 18
+base_value = 18
