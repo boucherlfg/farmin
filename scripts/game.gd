@@ -281,9 +281,7 @@ func _action_time(t: Vector2i) -> float:
 				return n.prop.time_per_hit if workable else 0.0
 		return 0.0
 	if wild.has(t):
-		if item and item.tool_kind == "hoe":
-			return ACTION_TIME.till
-		return ACTION_TIME.forage if wild[t].stage >= 2 else 0.0
+		return ACTION_TIME.forage
 	if crops.has(t) and crops[t].age >= crops[t].crop.max_age:
 		return ACTION_TIME.harvest
 	if item == null:
@@ -340,15 +338,6 @@ func _do_use(t: Vector2i) -> void:
 		return
 
 	if wild.has(t):
-		if item and item.tool_kind == "hoe":
-			if wild[t].stage >= 2:
-				forage(t)  # a mature plant gives its seeds
-			if wild.has(t):  # immature, or inventory was full
-				wild[t].sprite.queue_free()
-				wild.erase(t)
-			ground.set_cell(t, SRC_TILLED, Vector2i.ZERO)
-			bare_timers[t] = _roll(BARE_TIME)
-			return
 		forage(t)
 		return
 
@@ -486,10 +475,11 @@ func _pick_wild_seed() -> ItemData:
 			return sd
 	return WILD_SEEDS[0]
 
-## Pick a wild plant by hand: gives seeds (not the vegetable itself).
+## Uproot a wild plant with whatever is in hand; a mature one gives seeds (not the vegetable).
 func forage(t: Vector2i) -> void:
-	if wild[t].stage < 2:
-		say("It hasn't flowered yet.")
+	if wild[t].stage < 2:  # not mature: just pull it up
+		wild[t].sprite.queue_free()
+		wild.erase(t)
 		return
 	var seed_item: ItemData = wild[t].seed
 	var n := randi_range(WILD_SEEDS_YIELD.x, WILD_SEEDS_YIELD.y)
