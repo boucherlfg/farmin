@@ -346,9 +346,6 @@ func _do_use(t: Vector2i) -> void:
 			"boulder":
 				if item and item.tool_kind == "pickaxe":
 					mine(n)
-				else:
-					n.hit()
-					say("You need a pickaxe to mine this.")
 		return
 
 	if wild.has(t):
