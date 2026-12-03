@@ -115,7 +115,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if workshop_open and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var hit := shop_rect().has_point(event.position)
 		for i in menu_node.recipes.size():
-			if shop_row(i).has_point(event.position):
+			if shop_slot(i).has_point(event.position):
 				craft(menu_node.recipes[i])
 		for i in INV_SIZE:
 			if slot_rect(i).has_point(event.position):

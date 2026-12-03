@@ -83,16 +83,19 @@ func _draw() -> void:
 	# workshop menu: recipes
 	if game.workshop_open:
 		_panel("WORKSHOP  -  build tools")
+		var tip := ""
 		for i in game.menu_node.recipes.size():
 			var rec: RecipeData = game.menu_node.recipes[i]
-			var row: Rect2 = game.shop_row(i)
-			if row.has_point(m):
-				draw_rect(row, Color(1, 1, 1, 0.15))
+			var r: Rect2 = game.shop_slot(i)
 			var cost := ""
 			var ok := true
 			for item in rec.costs:
 				cost += "%d %s  " % [rec.costs[item], item.display_name.to_lower()]
 				ok = ok and game.count_of(item) >= rec.costs[item]
-			draw_texture(rec.output.icon, row.position + Vector2(1, -1))
-			text(row.position + Vector2(20, 11), "%s   %s" % [rec.output.display_name, cost],
-				10, Color.WHITE if ok else Color(1, 1, 1, 0.45))
+			draw_rect(r, Color(0, 0, 0, 0.55))
+			draw_rect(r, Color("ffd23f") if r.has_point(m) else Color(1, 1, 1, 0.25), false, 1.0)
+			draw_texture(rec.output.icon, r.position + Vector2(2, 2), Color.WHITE if ok else Color(1, 1, 1, 0.4))
+			if r.has_point(m):
+				tip = "%s  -  %s" % [rec.output.display_name, cost.strip_edges()]
+		text(game.shop_rect().position + Vector2(10, 82), "Hover a tool to see its cost." if tip == "" else tip, 8,
+			Color(1, 1, 1, 0.7))
