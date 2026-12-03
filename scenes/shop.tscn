@@ -1,0 +1,27 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/obstacle.gd" id="1_xfvoa"]
+[ext_resource type="Texture2D" path="res://art/shop.png" id="2_1l46r"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_2fc2m"]
+[ext_resource type="Resource" path="res://data/items/turnip_seed.tres" id="3_8r1wq"]
+[ext_resource type="Resource" path="res://data/items/carrot_seed.tres" id="4_ajxib"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_032fp"]
+size = Vector2(46, 46)
+
+[node name="Shop" type="Node2D" groups=["obstacle"]]
+script = ExtResource("1_xfvoa")
+kind = "shop"
+size = Vector2i(3, 3)
+shop_items = Array[ExtResource("2_2fc2m")]([ExtResource("3_8r1wq"), ExtResource("4_ajxib")])
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -48)
+texture = ExtResource("2_1l46r")
+centered = false
+
+[node name="Body" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(24, -24)
+shape = SubResource("RectangleShape2D_032fp")

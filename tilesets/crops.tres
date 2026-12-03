@@ -1,0 +1,56 @@
+[gd_resource type="TileSet" load_steps=17 format=3]
+
+[ext_resource type="Texture2D" path="res://art/turnip_0.png" id="1_7yg2r"]
+[ext_resource type="Texture2D" path="res://art/turnip_1.png" id="2_7h168"]
+[ext_resource type="Texture2D" path="res://art/turnip_2.png" id="3_wrswx"]
+[ext_resource type="Texture2D" path="res://art/turnip_3.png" id="4_g4bwn"]
+[ext_resource type="Texture2D" path="res://art/carrot_0.png" id="5_t5nw7"]
+[ext_resource type="Texture2D" path="res://art/carrot_1.png" id="6_wvlsg"]
+[ext_resource type="Texture2D" path="res://art/carrot_2.png" id="7_e1pes"]
+[ext_resource type="Texture2D" path="res://art/carrot_3.png" id="8_imi0p"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4kgpq"]
+texture = ExtResource("1_7yg2r")
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 5)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ghuou"]
+texture = ExtResource("2_7h168")
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 3)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_uunom"]
+texture = ExtResource("3_wrswx")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xi6im"]
+texture = ExtResource("4_g4bwn")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_toed4"]
+texture = ExtResource("5_t5nw7")
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 5)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xjnpa"]
+texture = ExtResource("6_wvlsg")
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 3)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g8a71"]
+texture = ExtResource("7_e1pes")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_k7e5q"]
+texture = ExtResource("8_imi0p")
+0:0/0 = 0
+
+[resource]
+sources/0 = SubResource("TileSetAtlasSource_4kgpq")
+sources/1 = SubResource("TileSetAtlasSource_ghuou")
+sources/2 = SubResource("TileSetAtlasSource_uunom")
+sources/3 = SubResource("TileSetAtlasSource_xi6im")
+sources/4 = SubResource("TileSetAtlasSource_toed4")
+sources/5 = SubResource("TileSetAtlasSource_xjnpa")
+sources/6 = SubResource("TileSetAtlasSource_g8a71")
+sources/7 = SubResource("TileSetAtlasSource_k7e5q")

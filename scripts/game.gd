@@ -1,0 +1,410 @@
+extends Node2D
+## Little Farm - rules and state. The world itself (tiles, trees, buildings, player)
+## lives in main.tscn and is edited in the Godot editor. The HUD is drawn by hud.gd.
+
+const T := 16
+const WATER_MAX := 8
+const GROW_TIME := Vector2(20.0, 45.0)  ## seconds per growth stage (only while the soil is wet)
+const DRY_TIME := Vector2(20.0, 45.0)  ## seconds until wet soil dries out
+const TREE_HITS := 3
+const MAX_ACORNS := 2
+const BARE_TIME := Vector2(60.0, 75.0)  ## seconds until unplanted tilled soil turns back into grass
+const MAX_TREES := 300  ## sprouts and young trees count too
+const SPROUT_SPAWN_TIME := Vector2(60.0, 120.0)  ## seconds between wild sprouts
+const WOOD_PER_TREE := 3
+const REACH := 3.0  ## tiles
+const INV_SIZE := 10
+
+# Tile source ids in tilesets/ground.tres (grass variants are 0-2, water is 5)
+const SRC_TILLED := 3
+const SRC_WET := 4
+
+enum Kind { NONE, GRASS, TILLED, WET, WATER }
+
+# Items, crops and recipes live in data/*.tres. The shop's stock and the workshop's
+# recipes are set on the Shop / Workshop nodes (see scripts/obstacle.gd).
+const HOE := preload("res://data/items/hoe.tres")
+const CAN := preload("res://data/items/can.tres")
+const AXE := preload("res://data/items/axe.tres")
+const WOOD := preload("res://data/items/wood.tres")
+const ACORN := preload("res://data/items/acorn.tres")
+const TURNIP_SEED := preload("res://data/items/turnip_seed.tres")
+
+const TREE_SCENE := preload("res://scenes/tree.tscn")
+
+@onready var ground: TileMapLayer = $Ground
+@onready var crop_layer: TileMapLayer = $Crops
+@onready var player = $Objects/Player
+
+var crops := {}  ## Vector2i -> {"crop": CropData, "age": int, "timer": float}
+var sprout_timer := randf_range(SPROUT_SPAWN_TIME.x, SPROUT_SPAWN_TIME.y)
+var bare_timers := {}  ## Vector2i -> seconds until that unplanted tilled tile reverts to grass
+var wet_timers := {}  ## Vector2i -> seconds until that wet tile dries
+var obstacles := {}  ## Vector2i -> obstacle node (trees, shop, workshop, ...)
+
+var slot := 0
+var money := 50
+var water := WATER_MAX
+## Stacks of {"item": ItemData, "n": int}. Empty stacks are removed, so only items you own show up.
+var inventory: Array[Dictionary] = [
+	{"item": HOE, "n": 1}, {"item": CAN, "n": 1}, {"item": AXE, "n": 1}, {"item": TURNIP_SEED, "n": 5}]
+
+var shop_open := false
+var workshop_open := false
+var menu_node: Node  ## the Shop or Workshop node that is currently open
+var toast := ""
+var toast_time := 0.0
+
+func _ready() -> void:
+	for n in get_tree().get_nodes_in_group("obstacle"):
+		for t in n.tiles():
+			obstacles[t] = n
+	for t in ground.get_used_cells_by_id(SRC_TILLED) + ground.get_used_cells_by_id(SRC_WET):  # painted in the editor
+		bare_timers[t] = _roll(BARE_TIME)
+	for t in ground.get_used_cells_by_id(SRC_WET):
+		wet_timers[t] = randf_range(DRY_TIME.x, DRY_TIME.y)
+	# keep the camera inside whatever map you painted
+	var r := ground.get_used_rect()
+	var cam: Camera2D = player.get_node("Camera2D")
+	cam.limit_left = r.position.x * T
+	cam.limit_top = r.position.y * T
+	cam.limit_right = r.end.x * T
+	cam.limit_bottom = r.end.y * T
+	say("Plant turnips! 1-0 pick item, left click use.", 5.0)
+
+func _process(delta: float) -> void:
+	toast_time = maxf(0.0, toast_time - delta)
+	player.frozen = menu_open()
+	_tick_soil(delta)
+	sprout_timer -= delta
+	if sprout_timer <= 0.0:
+		sprout_timer = randf_range(SPROUT_SPAWN_TIME.x, SPROUT_SPAWN_TIME.y)
+		_spawn_wild_sprout()
+
+# ---------------------------------------------------------------- helpers
+func ground_kind(c: Vector2i) -> int:
+	var d := ground.get_cell_tile_data(c)
+	if d == null:
+		return Kind.NONE
+	match d.get_custom_data("kind"):
+		"grass": return Kind.GRASS
+		"tilled": return Kind.TILLED
+		"wet": return Kind.WET
+		"water": return Kind.WATER
+	return Kind.NONE
+
+func menu_open() -> bool:
+	return shop_open or workshop_open
+
+func target_tile() -> Vector2i:
+	return Vector2i((get_global_mouse_position() / T).floor())
+
+func in_reach(t: Vector2i) -> bool:
+	return (Vector2(t) + Vector2(0.5, 0.5)).distance_to(player.center() / T) <= REACH
+
+func say(msg: String, secs := 2.5) -> void:
+	toast = msg
+	toast_time = secs
+
+# ---------------------------------------------------------------- input
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and not menu_open() \
+			and (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+		slot = posmod(slot + (-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1), INV_SIZE)
+		return
+	if workshop_open and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var hit := shop_rect().has_point(event.position)
+		for i in menu_node.recipes.size():
+			if shop_row(i).has_point(event.position):
+				craft(menu_node.recipes[i])
+		for i in INV_SIZE:
+			if slot_rect(i).has_point(event.position):
+				hit = true
+		if not hit:
+			workshop_open = false
+		return
+	if shop_open and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var hit := shop_rect().has_point(event.position)
+		for i in menu_node.shop_items.size():
+			if shop_row(i).has_point(event.position):
+				buy(menu_node.shop_items[i])
+		for i in INV_SIZE:
+			if slot_rect(i).has_point(event.position):
+				hit = true
+				sell_slot(i)
+		if not hit:
+			shop_open = false
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if not menu_open() and in_reach(target_tile()):
+			var d: Vector2 = get_global_mouse_position() - player.center()
+			player.face(Vector2i(signi(int(d.x)), 0) if absf(d.x) > absf(d.y) else Vector2i(0, signi(int(d.y))))
+			use()
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var k := (event as InputEventKey).keycode
+	if menu_open():
+		if k == KEY_ESCAPE or k == KEY_E or k == KEY_SPACE:
+			shop_open = false
+			workshop_open = false
+		return
+	if k >= KEY_1 and k <= KEY_9:
+		slot = k - KEY_1
+	elif k == KEY_0:
+		slot = 9
+
+func slot_rect(i: int) -> Rect2:
+	var vp := get_viewport_rect().size
+	return Rect2(vp.x / 2.0 - INV_SIZE * 11 + i * 22, vp.y - 26, 20, 20)
+
+func shop_rect() -> Rect2:
+	var vp := get_viewport_rect().size
+	return Rect2(vp.x / 2.0 - 110, vp.y / 2.0 - 45, 220, 90)
+
+func shop_row(i: int) -> Rect2:
+	var r := shop_rect()
+	return Rect2(r.position + Vector2(6, 25 + i * 16), Vector2(r.size.x - 12, 15))
+
+# ---------------------------------------------------------------- actions
+func use() -> void:
+	var t := target_tile()
+	var kind := ground_kind(t)
+	if kind == Kind.NONE:
+		return
+	var item := item_at(slot)
+
+	if obstacles.has(t):
+		var n = obstacles[t]
+		match n.kind:
+			"shop":
+				shop_open = true
+				menu_node = n
+			"workshop":
+				workshop_open = true
+				menu_node = n
+			"water_source":
+				if item and item.tool_kind == "can":
+					water = WATER_MAX
+					say("Watering can refilled.")
+			"tree":
+				if item and item.tool_kind == "axe":
+					chop(n)
+		return
+
+	if crops.has(t) and crops[t].age >= crops[t].crop.max_age:
+		harvest(t)
+		return
+
+	if item == null:
+		return
+	match item.tool_kind:
+		"hoe":
+			if kind == Kind.GRASS:
+				ground.set_cell(t, SRC_TILLED, Vector2i.ZERO)
+				bare_timers[t] = _roll(BARE_TIME)
+		"can":
+			if kind == Kind.WATER:
+				water = WATER_MAX
+				say("Watering can refilled.")
+			elif kind == Kind.TILLED:
+				if water > 0:
+					ground.set_cell(t, SRC_WET, Vector2i.ZERO)
+					wet_timers[t] = randf_range(DRY_TIME.x, DRY_TIME.y)
+					water -= 1
+				else:
+					say("Out of water - refill at the pond.")
+		"axe":
+			pass
+		_:
+			var free_grass := kind == Kind.GRASS and not crops.has(t) \
+					and Vector2i((player.global_position / T).floor()) != t
+			if item.place_scene:
+				if free_grass:
+					_place_object(item.place_scene, t)
+					remove_from_slot(slot)
+			elif item.plants_tree:
+				if free_grass:
+					if tree_count() >= MAX_TREES:
+						say("The land is full of trees.")
+					else:
+						_plant_tree(t)
+						remove_from_slot(slot)
+			elif item.crop and (kind == Kind.TILLED or kind == Kind.WET) and not crops.has(t):
+				bare_timers.erase(t)
+				crops[t] = {"crop": item.crop, "age": 0, "timer": randf_range(GROW_TIME.x, GROW_TIME.y)}
+				_show_crop(t)
+				remove_from_slot(slot)
+
+func _show_crop(t: Vector2i) -> void:
+	var c: Dictionary = crops[t]
+	var stage := mini(3, c.age * 3 / int(c.crop.max_age))
+	crop_layer.set_cell(t, c.crop.tile_source + stage, Vector2i.ZERO)
+
+func tree_count() -> int:
+	var n := 0
+	for o in get_tree().get_nodes_in_group("obstacle"):
+		if o.kind == "tree" and not o.is_queued_for_deletion():
+			n += 1
+	return n
+
+func _spawn_wild_sprout() -> void:
+	if tree_count() >= MAX_TREES:
+		return
+	var r := ground.get_used_rect()
+	var player_tile := Vector2i((player.global_position / T).floor())
+	for attempt in 40:
+		var t := Vector2i(randi_range(r.position.x, r.end.x - 1), randi_range(r.position.y, r.end.y - 1))
+		if ground_kind(t) == Kind.GRASS and not obstacles.has(t) and not crops.has(t) and t != player_tile:
+			_plant_tree(t)
+			return
+
+func _place_object(scene: PackedScene, t: Vector2i) -> void:
+	var o: Node2D = scene.instantiate()
+	o.position = Vector2(t.x * T, (t.y + 1) * T)
+	$Objects.add_child(o)
+	for ot in o.tiles():
+		obstacles[ot] = o
+
+func craft(r: RecipeData) -> void:
+	for item in r.costs:
+		if count_of(item) < r.costs[item]:
+			say("Not enough %s." % item.display_name.to_lower())
+			return
+	for item in r.costs:
+		remove_item(item, r.costs[item])
+	if add_item(r.output):
+		say("Built a %s!" % r.output.display_name.to_lower())
+	else:  # no room: give the materials back
+		for item in r.costs:
+			add_item(item, r.costs[item])
+		say("Inventory full!")
+
+func _plant_tree(t: Vector2i) -> void:
+	var tree: Node2D = TREE_SCENE.instantiate()
+	tree.stage = 0
+	tree.position = Vector2(t.x * T, (t.y + 1) * T)
+	$Objects.add_child(tree)
+	obstacles[t] = tree
+
+func chop(n: Node) -> void:
+	# the outer ring of trees is the world's wall
+	if not n.choppable:
+		n.hit()
+		say("This tree is too big to chop.")
+		return
+	var uproot: bool = n.stage < 2  # saplings can be pulled up but give nothing
+	if not uproot:
+		n.hits += 1
+		if n.hits < TREE_HITS:
+			n.hit()
+			return
+		if not add_item(WOOD, WOOD_PER_TREE):
+			n.hits -= 1
+			say("Inventory full!")
+			return
+	for t in n.tiles():
+		obstacles.erase(t)
+	if uproot:
+		n.queue_free()
+		say("Uprooted the sapling.")
+		return
+	n.fell()
+	var acorns := randi_range(0, MAX_ACORNS)
+	if acorns > 0 and not add_item(ACORN, acorns):
+		acorns = 0
+	say("Got %d wood%s." % [WOOD_PER_TREE, " and %d acorn%s" % [acorns, "s" if acorns > 1 else ""] if acorns > 0 else ""])
+
+func harvest(t: Vector2i) -> void:
+	var produce: ItemData = crops[t].crop.produce
+	if not add_item(produce):
+		say("Inventory full!")
+		return
+	crops.erase(t)
+	crop_layer.erase_cell(t)
+	bare_timers[t] = _roll(BARE_TIME)
+	say("Harvested a %s!" % produce.display_name.to_lower())
+
+func buy(item: ItemData) -> void:
+	if money < item.buy_price:
+		say("Not enough money.")
+	elif not add_item(item):
+		say("Inventory full!")
+	else:
+		money -= item.buy_price
+
+## Sell one item from inventory slot i (only while the shop is open).
+func sell_slot(i: int) -> void:
+	var item := item_at(i)
+	if item == null or item.sell_price <= 0:
+		return
+	money += item.sell_price
+	remove_from_slot(i)
+
+func _roll(range: Vector2) -> float:
+	return randf_range(range.x, range.y)
+
+func _tick_soil(delta: float) -> void:
+	# crops only grow while their soil is wet
+	for t in crops:
+		var c: Dictionary = crops[t]
+		if wet_timers.has(t) and c.age < c.crop.max_age:
+			c.timer -= delta
+			if c.timer <= 0.0:
+				c.age += 1
+				c.timer = randf_range(GROW_TIME.x, GROW_TIME.y)
+				_show_crop(t)
+	# unplanted soil slowly turns back into grass
+	var reverted := []
+	for t in bare_timers:
+		bare_timers[t] -= delta
+		if bare_timers[t] <= 0.0:
+			reverted.append(t)
+	for t in reverted:
+		bare_timers.erase(t)
+		wet_timers.erase(t)
+		if not crops.has(t) and ground_kind(t) in [Kind.TILLED, Kind.WET]:
+			var r := randf()
+			ground.set_cell(t, 0 if r < 0.6 else (1 if r < 0.9 else 2), Vector2i.ZERO)
+	var dried := []
+	for t in wet_timers:
+		wet_timers[t] -= delta
+		if wet_timers[t] <= 0.0:
+			dried.append(t)
+	for t in dried:
+		wet_timers.erase(t)
+		if ground_kind(t) == Kind.WET:
+			ground.set_cell(t, SRC_TILLED, Vector2i.ZERO)
+
+# ---------------------------------------------------------------- inventory
+func item_at(i: int) -> ItemData:
+	return inventory[i].item if i < inventory.size() else null
+
+func count_of(item: ItemData) -> int:
+	for st in inventory:
+		if st.item == item:
+			return st.n
+	return 0
+
+func add_item(item: ItemData, n := 1) -> bool:
+	for st in inventory:
+		if st.item == item:
+			st.n += n
+			return true
+	if inventory.size() >= INV_SIZE:
+		return false
+	inventory.append({"item": item, "n": n})
+	return true
+
+func remove_item(item: ItemData, n: int) -> void:
+	for i in inventory.size():
+		if inventory[i].item == item:
+			inventory[i].n -= n
+			if inventory[i].n <= 0:
+				inventory.remove_at(i)
+			return
+
+func remove_from_slot(i: int) -> void:
+	inventory[i].n -= 1
+	if inventory[i].n <= 0:
+		inventory.remove_at(i)

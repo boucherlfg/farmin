@@ -1,0 +1,69 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.5-stable"
+
+jobs:
+  export:
+    name: Export (${{ matrix.preset }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: Web
+            output: build/web/index.html
+            artifact: little-farm-web
+            artifact_path: build/web
+          - preset: Windows Desktop
+            output: build/windows/LittleFarm.exe
+            artifact: little-farm-windows
+            artifact_path: build/windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-dl
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Download Godot and export templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-dl && cd ~/godot-dl
+          base=https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}
+          curl -fsSL -o godot.zip  "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          curl -fsSL -o tpz.zip    "$base/Godot_v${GODOT_VERSION}_export_templates.tpz"
+
+      - name: Install Godot
+        run: |
+          cd ~/godot-dl
+          unzip -q -o godot.zip
+          sudo mv Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
+          tdir=~/.local/share/godot/export_templates/${GODOT_VERSION/-/.}
+          mkdir -p "$tdir"
+          unzip -q -o tpz.zip -d tpz
+          mv tpz/templates/* "$tdir"/
+
+      - name: Import project
+        run: godot --headless --import || true
+
+      - name: Export
+        run: |
+          mkdir -p "$(dirname '${{ matrix.output }}')"
+          godot --headless --export-release "${{ matrix.preset }}" "${{ matrix.output }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact_path }}
+          if-no-files-found: error

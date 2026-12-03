@@ -1,0 +1,818 @@
+[gd_scene load_steps=37 format=4 uid="uid://c0y8e6srxq373"]
+
+[ext_resource type="Script" uid="uid://ssgm5uiy5gcv" path="res://scripts/game.gd" id="1_d13ii"]
+[ext_resource type="Texture2D" uid="uid://bmsqtd75m8trj" path="res://art/grass0.png" id="2_1u8w0"]
+[ext_resource type="Texture2D" uid="uid://bpuokdmcnkdey" path="res://art/grass1.png" id="3_0odxb"]
+[ext_resource type="Texture2D" uid="uid://d2bbu3x18dlxf" path="res://art/grass2.png" id="4_lswn8"]
+[ext_resource type="Texture2D" uid="uid://dxqaadar5cr2p" path="res://art/tilled.png" id="5_a6jrf"]
+[ext_resource type="Texture2D" uid="uid://uvkoc6vt17xs" path="res://art/wet.png" id="6_xuqvo"]
+[ext_resource type="Texture2D" uid="uid://b88u3x5t28ydm" path="res://art/water.png" id="7_qsp4k"]
+[ext_resource type="Texture2D" uid="uid://dcwfcuuivxrry" path="res://art/turnip_0.png" id="8_kq58d"]
+[ext_resource type="Texture2D" uid="uid://5phm28tiuwep" path="res://art/turnip_1.png" id="9_seu75"]
+[ext_resource type="Texture2D" uid="uid://ckq0evpctonhu" path="res://art/turnip_2.png" id="10_htxhm"]
+[ext_resource type="Texture2D" uid="uid://ddpsjwernrdbc" path="res://art/turnip_3.png" id="11_jq2sk"]
+[ext_resource type="Texture2D" uid="uid://d4hux0y7hs3ki" path="res://art/carrot_0.png" id="12_4k2k6"]
+[ext_resource type="Texture2D" uid="uid://c5muk8mnbd8xk" path="res://art/carrot_1.png" id="13_0rl1p"]
+[ext_resource type="Texture2D" uid="uid://db48m5oqbnlua" path="res://art/carrot_2.png" id="14_ok6jj"]
+[ext_resource type="Texture2D" uid="uid://c4xdc1htdyex1" path="res://art/carrot_3.png" id="15_facbu"]
+[ext_resource type="PackedScene" path="res://scenes/shop.tscn" id="18_h8e4i"]
+[ext_resource type="PackedScene" path="res://scenes/workshop.tscn" id="90_wkshp"]
+[ext_resource type="PackedScene" path="res://scenes/tree.tscn" id="19_4lmeg"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="20_0cp0l"]
+[ext_resource type="Script" path="res://scripts/cursor.gd" id="22_gngh3"]
+[ext_resource type="Script" uid="uid://b5jp8lf3s52qq" path="res://scripts/hud.gd" id="23_0n3wm"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pyjx6"]
+texture = ExtResource("2_1u8w0")
+0:0/0 = 0
+0:0/0/custom_data_0 = "grass"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ujjsl"]
+texture = ExtResource("3_0odxb")
+0:0/0 = 0
+0:0/0/custom_data_0 = "grass"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hjx4d"]
+texture = ExtResource("4_lswn8")
+0:0/0 = 0
+0:0/0/custom_data_0 = "grass"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7fcbf"]
+texture = ExtResource("5_a6jrf")
+0:0/0 = 0
+0:0/0/custom_data_0 = "tilled"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_up46m"]
+texture = ExtResource("6_xuqvo")
+0:0/0 = 0
+0:0/0/custom_data_0 = "wet"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5aelg"]
+texture = ExtResource("7_qsp4k")
+0:0/animation_frame_0/duration = 0.5
+0:0/animation_frame_1/duration = 0.5
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = "water"
+
+[sub_resource type="TileSet" id="TileSet_qnost"]
+physics_layer_0/collision_layer = 1
+custom_data_layer_0/name = "kind"
+custom_data_layer_0/type = 4
+sources/0 = SubResource("TileSetAtlasSource_pyjx6")
+sources/1 = SubResource("TileSetAtlasSource_ujjsl")
+sources/2 = SubResource("TileSetAtlasSource_hjx4d")
+sources/3 = SubResource("TileSetAtlasSource_7fcbf")
+sources/4 = SubResource("TileSetAtlasSource_up46m")
+sources/5 = SubResource("TileSetAtlasSource_5aelg")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4kgpq"]
+texture = ExtResource("8_kq58d")
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 5)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ghuou"]
+texture = ExtResource("9_seu75")
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 3)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_uunom"]
+texture = ExtResource("10_htxhm")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xi6im"]
+texture = ExtResource("11_jq2sk")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_toed4"]
+texture = ExtResource("12_4k2k6")
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 5)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xjnpa"]
+texture = ExtResource("13_0rl1p")
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, 3)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g8a71"]
+texture = ExtResource("14_ok6jj")
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_k7e5q"]
+texture = ExtResource("15_facbu")
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_wnkbs"]
+sources/0 = SubResource("TileSetAtlasSource_4kgpq")
+sources/1 = SubResource("TileSetAtlasSource_ghuou")
+sources/2 = SubResource("TileSetAtlasSource_uunom")
+sources/3 = SubResource("TileSetAtlasSource_xi6im")
+sources/4 = SubResource("TileSetAtlasSource_toed4")
+sources/5 = SubResource("TileSetAtlasSource_xjnpa")
+sources/6 = SubResource("TileSetAtlasSource_g8a71")
+sources/7 = SubResource("TileSetAtlasSource_k7e5q")
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_d13ii")
+
+[node name="Ground" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAQAAAAAAAAACAAAAAAAAAAAAAAADAAAAAQAAAAAAAAAEAAAAAQAAAAAAAAAFAAAAAgAAAAAAAAAGAAAAAQAAAAAAAAAHAAAAAQAAAAAAAAAIAAAAAgAAAAAAAAAJAAAAAQAAAAAAAAAKAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAPAAAAAQAAAAAAAAAQAAAAAAAAAAAAAAARAAAAAgAAAAAAAAASAAAAAQAAAAAAAAATAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAgAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAQAAAAAAAAAbAAAAAQAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAAAAAAAAAAeAAAAAQAAAAAAAAAfAAAAAgAAAAAAAAAgAAAAAAAAAAAAAAAhAAAAAAAAAAAAAAAiAAAAAQAAAAAAAAAjAAAAAgAAAAAAAAAkAAAAAQAAAAAAAAAlAAAAAQAAAAAAAAAmAAAAAAAAAAAAAAAnAAAAAQAAAAAAAAAAAAEAAAAAAAAAAAABAAEAAgAAAAAAAAACAAEAAQAAAAAAAAADAAEAAgAAAAAAAAAEAAEAAQAAAAAAAAAFAAEAAgAAAAAAAAAGAAEAAAAAAAAAAAAHAAEAAQAAAAAAAAAIAAEAAgAAAAAAAAAJAAEAAAAAAAAAAAAKAAEAAQAAAAAAAAALAAEAAAAAAAAAAAAMAAEAAAAAAAAAAAANAAEAAAAAAAAAAAAOAAEAAAAAAAAAAAAPAAEAAAAAAAAAAAAQAAEAAAAAAAAAAAARAAEAAAAAAAAAAAASAAEAAQAAAAAAAAATAAEAAAAAAAAAAAAUAAEAAQAAAAAAAAAVAAEAAQAAAAAAAAAWAAEAAQAAAAAAAAAXAAEAAQAAAAAAAAAYAAEAAAAAAAAAAAAZAAEAAQAAAAAAAAAaAAEAAAAAAAAAAAAbAAEAAAAAAAAAAAAcAAEAAAAAAAAAAAAdAAEAAQAAAAAAAAAeAAEAAAAAAAAAAAAfAAEAAgAAAAAAAAAgAAEAAAAAAAAAAAAhAAEAAQAAAAAAAAAiAAEAAQAAAAAAAAAjAAEAAAAAAAAAAAAkAAEAAAAAAAAAAAAlAAEAAAAAAAAAAAAmAAEAAQAAAAAAAAAnAAEAAAAAAAAAAAAAAAIAAQAAAAAAAAABAAIAAQAAAAAAAAACAAIAAAAAAAAAAAADAAIAAAAAAAAAAAAEAAIAAQAAAAAAAAAFAAIAAAAAAAAAAAAGAAIAAQAAAAAAAAAHAAIAAAAAAAAAAAAIAAIAAQAAAAAAAAAJAAIAAAAAAAAAAAAKAAIAAAAAAAAAAAALAAIAAQAAAAAAAAAMAAIAAgAAAAAAAAANAAIAAQAAAAAAAAAOAAIAAQAAAAAAAAAPAAIAAgAAAAAAAAAQAAIAAQAAAAAAAAARAAIAAQAAAAAAAAASAAIAAgAAAAAAAAATAAIAAAAAAAAAAAAUAAIAAAAAAAAAAAAVAAIAAAAAAAAAAAAWAAIAAAAAAAAAAAAXAAIAAQAAAAAAAAAYAAIAAAAAAAAAAAAZAAIAAAAAAAAAAAAaAAIAAAAAAAAAAAAbAAIAAAAAAAAAAAAcAAIAAAAAAAAAAAAdAAIAAAAAAAAAAAAeAAIAAAAAAAAAAAAfAAIAAAAAAAAAAAAgAAIAAQAAAAAAAAAhAAIAAAAAAAAAAAAiAAIAAgAAAAAAAAAjAAIAAgAAAAAAAAAkAAIAAAAAAAAAAAAlAAIAAAAAAAAAAAAmAAIAAQAAAAAAAAAnAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAABAAMAAgAAAAAAAAACAAMAAAAAAAAAAAADAAMAAQAAAAAAAAAEAAMAAAAAAAAAAAAFAAMAAQAAAAAAAAAGAAMAAgAAAAAAAAAHAAMAAQAAAAAAAAAIAAMAAAAAAAAAAAAJAAMAAQAAAAAAAAAKAAMAAQAAAAAAAAALAAMAAAAAAAAAAAAMAAMAAQAAAAAAAAANAAMAAAAAAAAAAAAOAAMAAQAAAAAAAAAPAAMAAQAAAAAAAAAQAAMAAAAAAAAAAAARAAMAAAAAAAAAAAASAAMAAAAAAAAAAAATAAMAAAAAAAAAAAAUAAMAAAAAAAAAAAAVAAMAAAAAAAAAAAAWAAMAAAAAAAAAAAAXAAMAAQAAAAAAAAAYAAMAAAAAAAAAAAAZAAMAAQAAAAAAAAAaAAMAAQAAAAAAAAAbAAMAAAAAAAAAAAAcAAMAAAAAAAAAAAAdAAMAAQAAAAAAAAAeAAMAAAAAAAAAAAAfAAMAAAAAAAAAAAAgAAMAAgAAAAAAAAAhAAMAAAAAAAAAAAAiAAMAAAAAAAAAAAAjAAMAAQAAAAAAAAAkAAMAAAAAAAAAAAAlAAMAAQAAAAAAAAAmAAMAAQAAAAAAAAAnAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAIAAQAAAAAAAAAAAAJAAQAAAAAAAAAAAAKAAQAAAAAAAAAAAALAAQAAQAAAAAAAAAMAAQAAQAAAAAAAAANAAQAAQAAAAAAAAAOAAQAAAAAAAAAAAAPAAQAAAAAAAAAAAAQAAQAAAAAAAAAAAARAAQAAgAAAAAAAAASAAQAAAAAAAAAAAATAAQAAAAAAAAAAAAUAAQAAAAAAAAAAAAVAAQAAAAAAAAAAAAWAAQAAAAAAAAAAAAXAAQAAAAAAAAAAAAYAAQAAAAAAAAAAAAZAAQAAAAAAAAAAAAaAAQAAAAAAAAAAAAbAAQAAAAAAAAAAAAcAAQAAAAAAAAAAAAdAAQAAAAAAAAAAAAeAAQAAgAAAAAAAAAfAAQAAgAAAAAAAAAgAAQAAQAAAAAAAAAhAAQAAAAAAAAAAAAiAAQAAAAAAAAAAAAjAAQAAQAAAAAAAAAkAAQAAAAAAAAAAAAlAAQAAAAAAAAAAAAmAAQAAAAAAAAAAAAnAAQAAQAAAAAAAAAAAAUAAAAAAAAAAAABAAUAAQAAAAAAAAACAAUAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAUAAAAAAAAAAAAFAAUAAgAAAAAAAAAGAAUAAAAAAAAAAAAHAAUAAQAAAAAAAAAIAAUAAAAAAAAAAAAJAAUAAAAAAAAAAAAKAAUAAAAAAAAAAAALAAUAAQAAAAAAAAAMAAUAAQAAAAAAAAANAAUAAAAAAAAAAAAOAAUAAAAAAAAAAAAPAAUAAAAAAAAAAAAQAAUAAQAAAAAAAAARAAUAAQAAAAAAAAASAAUAAAAAAAAAAAATAAUAAAAAAAAAAAAUAAUAAAAAAAAAAAAVAAUAAQAAAAAAAAAWAAUAAAAAAAAAAAAXAAUAAAAAAAAAAAAYAAUAAAAAAAAAAAAZAAUAAAAAAAAAAAAaAAUAAQAAAAAAAAAbAAUAAAAAAAAAAAAcAAUAAAAAAAAAAAAdAAUAAQAAAAAAAAAeAAUAAgAAAAAAAAAfAAUAAAAAAAAAAAAgAAUAAQAAAAAAAAAhAAUAAQAAAAAAAAAiAAUAAAAAAAAAAAAjAAUAAAAAAAAAAAAkAAUAAAAAAAAAAAAlAAUAAAAAAAAAAAAmAAUAAAAAAAAAAAAnAAUAAAAAAAAAAAAAAAYAAQAAAAAAAAABAAYAAAAAAAAAAAACAAYAAgAAAAAAAAADAAYAAAAAAAAAAAAEAAYAAAAAAAAAAAAFAAYAAgAAAAAAAAAGAAYAAAAAAAAAAAAHAAYAAAAAAAAAAAAIAAYAAAAAAAAAAAAJAAYAAQAAAAAAAAAKAAYAAAAAAAAAAAALAAYAAAAAAAAAAAAMAAYAAAAAAAAAAAANAAYAAAAAAAAAAAAOAAYAAAAAAAAAAAAPAAYAAgAAAAAAAAAQAAYAAAAAAAAAAAARAAYAAAAAAAAAAAASAAYAAAAAAAAAAAATAAYAAQAAAAAAAAAUAAYAAAAAAAAAAAAVAAYAAAAAAAAAAAAWAAYAAAAAAAAAAAAXAAYAAAAAAAAAAAAYAAYAAAAAAAAAAAAZAAYAAAAAAAAAAAAaAAYAAQAAAAAAAAAbAAYAAAAAAAAAAAAcAAYAAAAAAAAAAAAdAAYAAQAAAAAAAAAeAAYAAAAAAAAAAAAfAAYAAQAAAAAAAAAgAAYAAgAAAAAAAAAhAAYAAQAAAAAAAAAiAAYAAAAAAAAAAAAjAAYAAAAAAAAAAAAkAAYAAAAAAAAAAAAlAAYAAAAAAAAAAAAmAAYAAAAAAAAAAAAnAAYAAQAAAAAAAAAAAAcAAQAAAAAAAAABAAcAAAAAAAAAAAACAAcAAAAAAAAAAAADAAcAAAAAAAAAAAAEAAcAAgAAAAAAAAAFAAcAAAAAAAAAAAAGAAcAAQAAAAAAAAAHAAcAAQAAAAAAAAAIAAcAAAAAAAAAAAAJAAcAAgAAAAAAAAAKAAcAAQAAAAAAAAALAAcAAQAAAAAAAAAMAAcAAAAAAAAAAAANAAcAAAAAAAAAAAAOAAcAAAAAAAAAAAAPAAcAAAAAAAAAAAAQAAcAAQAAAAAAAAARAAcAAAAAAAAAAAASAAcAAQAAAAAAAAATAAcAAAAAAAAAAAAUAAcAAAAAAAAAAAAVAAcAAgAAAAAAAAAWAAcAAQAAAAAAAAAXAAcAAAAAAAAAAAAYAAcAAAAAAAAAAAAZAAcAAgAAAAAAAAAaAAcAAQAAAAAAAAAbAAcAAgAAAAAAAAAcAAcAAAAAAAAAAAAdAAcAAQAAAAAAAAAeAAcAAAAAAAAAAAAfAAcAAgAAAAAAAAAgAAcAAAAAAAAAAAAhAAcAAgAAAAAAAAAiAAcAAAAAAAAAAAAjAAcAAAAAAAAAAAAkAAcAAAAAAAAAAAAlAAcAAgAAAAAAAAAmAAcAAQAAAAAAAAAnAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAABAAgAAQAAAAAAAAACAAgAAAAAAAAAAAADAAgAAQAAAAAAAAAEAAgAAgAAAAAAAAAFAAgAAgAAAAAAAAAGAAgAAQAAAAAAAAAHAAgAAAAAAAAAAAAIAAgAAAAAAAAAAAAJAAgAAQAAAAAAAAAKAAgAAAAAAAAAAAALAAgAAgAAAAAAAAAMAAgAAAAAAAAAAAANAAgAAAAAAAAAAAAOAAgAAAAAAAAAAAAPAAgAAAAAAAAAAAAQAAgAAQAAAAAAAAARAAgAAQAAAAAAAAASAAgAAAAAAAAAAAATAAgAAAAAAAAAAAAUAAgAAAAAAAAAAAAVAAgAAgAAAAAAAAAWAAgAAAAAAAAAAAAXAAgAAAAAAAAAAAAYAAgAAQAAAAAAAAAZAAgAAQAAAAAAAAAaAAgAAAAAAAAAAAAbAAgAAQAAAAAAAAAcAAgAAQAAAAAAAAAdAAgAAAAAAAAAAAAeAAgAAAAAAAAAAAAfAAgAAAAAAAAAAAAgAAgAAAAAAAAAAAAhAAgAAQAAAAAAAAAiAAgAAAAAAAAAAAAjAAgAAQAAAAAAAAAkAAgAAAAAAAAAAAAlAAgAAAAAAAAAAAAmAAgAAQAAAAAAAAAnAAgAAQAAAAAAAAAAAAkAAAAAAAAAAAABAAkAAQAAAAAAAAACAAkAAAAAAAAAAAADAAkAAQAAAAAAAAAEAAkAAAAAAAAAAAAFAAkAAAAAAAAAAAAGAAkAAAAAAAAAAAAHAAkAAAAAAAAAAAAIAAkAAgAAAAAAAAAJAAkAAAAAAAAAAAAKAAkAAQAAAAAAAAALAAkAAQAAAAAAAAAMAAkAAAAAAAAAAAANAAkAAAAAAAAAAAAOAAkAAAAAAAAAAAAPAAkAAQAAAAAAAAAQAAkAAAAAAAAAAAARAAkAAQAAAAAAAAASAAkAAAAAAAAAAAATAAkAAQAAAAAAAAAUAAkAAQAAAAAAAAAVAAkAAAAAAAAAAAAWAAkAAAAAAAAAAAAXAAkAAAAAAAAAAAAYAAkAAQAAAAAAAAAZAAkAAQAAAAAAAAAaAAkAAQAAAAAAAAAbAAkAAAAAAAAAAAAcAAkAAQAAAAAAAAAdAAkAAAAAAAAAAAAeAAkAAAAAAAAAAAAfAAkAAQAAAAAAAAAgAAkAAAAAAAAAAAAhAAkAAQAAAAAAAAAiAAkAAgAAAAAAAAAjAAkAAQAAAAAAAAAkAAkAAQAAAAAAAAAlAAkAAgAAAAAAAAAmAAkAAAAAAAAAAAAnAAkAAAAAAAAAAAAAAAoAAAAAAAAAAAABAAoAAQAAAAAAAAACAAoAAQAAAAAAAAADAAoAAAAAAAAAAAAEAAoAAAAAAAAAAAAFAAoAAQAAAAAAAAAGAAoAAgAAAAAAAAAHAAoAAAAAAAAAAAAIAAoAAAAAAAAAAAAJAAoAAgAAAAAAAAAKAAoAAgAAAAAAAAALAAoAAgAAAAAAAAAMAAoAAAAAAAAAAAANAAoAAQAAAAAAAAAOAAoAAAAAAAAAAAAPAAoAAQAAAAAAAAAQAAoAAAAAAAAAAAARAAoAAAAAAAAAAAASAAoAAQAAAAAAAAATAAoAAAAAAAAAAAAUAAoAAAAAAAAAAAAVAAoAAAAAAAAAAAAWAAoAAQAAAAAAAAAXAAoAAAAAAAAAAAAYAAoAAAAAAAAAAAAZAAoAAQAAAAAAAAAaAAoAAAAAAAAAAAAbAAoAAAAAAAAAAAAcAAoAAQAAAAAAAAAdAAoAAgAAAAAAAAAeAAoAAAAAAAAAAAAfAAoAAAAAAAAAAAAgAAoAAQAAAAAAAAAhAAoAAgAAAAAAAAAiAAoAAgAAAAAAAAAjAAoAAAAAAAAAAAAkAAoAAQAAAAAAAAAlAAoAAQAAAAAAAAAmAAoAAAAAAAAAAAAnAAoAAQAAAAAAAAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAQAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAAAAAAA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AAAjABAAAAAAAAAAAAAkABAAAAAAAAAAAAAlABAAAAAAAAAAAAAmABAAAgAAAAAAAAAnABAAAgAAAAAAAAAAABEAAAAAAAAAAAABABEAAAAAAAAAAAACABEAAAAAAAAAAAADABEAAAAAAAAAAAAEABEAAQAAAAAAAAAFABEAAQAAAAAAAAAGABEAAAAAAAAAAAAHABEAAAAAAAAAAAAIABEAAAAAAAAAAAAJABEAAAAAAAAAAAAKABEAAAAAAAAAAAALABEAAAAAAAAAAAAMABEAAAAAAAAAAAANABEAAgAAAAAAAAAOABEAAAAAAAAAAAAPABEAAgAAAAAAAAAQABEAAQAAAAAAAAARABEAAQAAAAAAAAASABEAAgAAAAAAAAATABEAAQAAAAAAAAAUABEAAgAAAAAAAAAVABEAAgAAAAAAAAAWABEAAAAAAAAAAAAXABEAAAAAAAAAAAAYABEAAAAAAAAAAAAZABEAAAAAAAAAAAAaABEAAQAAAAAAAAAbABEABQAAAAAAAAAcABEABQAAAAAAAAAdABEABQAAAAAAAAAeABEABQAAAAAAAAAfABEABQAAAAAAAAAgABEABQAAAAAAAAAhABEABQAAAAAAAAAiABEAAQAAAAAAAAAjABEAAAAAAAAAAAAkABEAAAAAAAAAAAAlABEAAAAAAAAAAAAmABEAAgAAAAAAAAAnABEAAQAAAAAAAAAAABIAAAAAAAAAAAABABIAAQAAAAAAAAACABIAAQAAAAAAAAADABIAAgAAAAAAAAAEABIAAgAAAAAAAAAFABIAAgAAAAAAAAAGABIAAAAAAAAAAAAHABIAAAAAAAAAAAAIABIAAAAAAAAAAAAJABIAAAAAAAAAAAAKABIAAAAAAAAAAAALABIAAQAAAAAAAAAMABIAAQAAAAAAAAANABIAAQAAAAAAAAAOABIAAAAAAAAAAAAPABIAAAAAAAAAAAAQABIAAAAAAAAAAAARABIAAQAAAAAAAAASABIAAAAAAAAAAAATABIAAAAAAAAAAAAUABIAAgAAAAAAAAAVABIAAQAAAAAAAAAWABIAAAAAAAAAAAAXABIAAAAAAAAAAAAYABIAAAAAAAAAAAAZABIAAAAAAAAAAAAaABIABQAAAAAAAAAbABIABQAAAAAAAAAcABIABQAAAAAAAAAdABIABQAAAAAAAAAeABIABQAAAAAAAAAfABIABQAAAAAAAAAgABIABQAAAAAAAAAhABIABQAAAAAAAAAiABIABQAAAAAAAAAjABIAAQAAAAAAAAAkABIAAgAAAAAAAAAlABIAAAAAAAAAAAAmABIAAAAAAAAAAAAnABIAAAAAAAAAAAAAABMAAAAAAAAAAAABABMAAAAAAAAAAAACABMAAAAAAAAAAAADABMAAAAAAAAAAAAEABMAAQAAAAAAAAAFABMAAQAAAAAAAAAGABMAAAAAAAAAAAAHABMAAQAAAAAAAAAIABMAAAAAAAAAAAAJABMAAQAAAAAAAAAKABMAAAAAAAAAAAALABMAAAAAAAAAAAAMABMAAQAAAAAAAAANABMAAAAAAAAAAAAOABMAAAAAAAAAAAAPABMAAAAAAAAAAAAQABMAAAAAAAAAAAARABMAAAAAAAAAAAASABMAAAAAAAAAAAATABMAAAAAAAAAAAAUABMAAAAAAAAAAAAVABMAAAAAAAAAAAAWABMAAQAAAAAAAAAXABMAAQAAAAAAAAAYABMAAQAAAAAAAAAZABMAAAAAAAAAAAAaABMABQAAAAAAAAAbABMABQAAAAAAAAAcABMABQAAAAAAAAAdABMABQAAAAAAAAAeABMABQAAAAAAAAAfABMABQAAAAAAAAAgABMABQAAAAAAAAAhABMABQAAAAAAAAAiABMABQAAAAAAAAAjABMAAQAAAAAAAAAkABMAAQAAAAAAAAAlABMAAAAAAAAAAAAmABMAAAAAAAAAAAAnABMAAgAAAAAAAAAAABQAAQAAAAAAAAABABQAAAAAAAAAAAACABQAAgAAAAAAAAADABQAAQAAAAAAAAAEABQAAQAAAAAAAAAFABQAAAAAAAAAAAAGABQAAQAAAAAAAAAHABQAAAAAAAAAAAAIABQAAAAAAAAAAAAJABQAAQAAAAAAAAAKABQAAAAAAAAAAAALABQAAAAAAAAAAAAMABQAAAAAAAAAAAANABQAAgAAAAAAAAAOABQAAAAAAAAAAAAPABQAAQAAAAAAAAAQABQAAgAAAAAAAAARABQAAAAAAAAAAAASABQAAQAAAAAAAAATABQAAQAAAAAAAAAUABQAAAAAAAAAAAAVABQAAAAAAAAAAAAWABQAAAAAAAAAAAAXABQAAAAAAAAAAAAYABQAAQAAAAAAAAAZABQAAgAAAAAAAAAaABQABQAAAAAAAAAbABQABQAAAAAAAAAcABQABQAAAAAAAAAdABQABQAAAAAAAAAeABQABQAAAAAAAAAfABQABQAAAAAAAAAgABQABQAAAAAAAAAhABQABQAAAAAAAAAiABQABQAAAAAAAAAjABQAAQAAAAAAAAAkABQAAAAAAAAAAAAlABQAAAAAAAAAAAAmABQAAAAAAAAAAAAnABQAAAAAAAAAAAAAABUAAAAAAAAAAAABABUAAAAAAAAAAAACABUAAQAAAAAAAAADABUAAAAAAAAAAAAEABUAAAAAAAAAAAAFABUAAgAAAAAAAAAGABUAAQAAAAAAAAAHABUAAQAAAAAAAAAIABUAAQAAAAAAAAAJABUAAQAAAAAAAAAKABUAAgAAAAAAAAALABUAAAAAAAAAAAAMABUAAQAAAAAAAAANABUAAAAAAAAAAAAOABUAAAAAAAAAAAAPABUAAAAAAAAAAAAQABUAAgAAAAAAAAARABUAAQAAAAAAAAASABUAAQAAAAAAAAATABUAAQAAAAAAAAAUABUAAAAAAAAAAAAVABUAAQAAAAAAAAAWABUAAQAAAAAAAAAXABUAAQAAAAAAAAAYABUAAAAAAAAAAAAZABUAAAAAAAAAAAAaABUAAAAAAAAAAAAbABUABQAAAAAAAAAcABUABQAAAAAAAAAdABUABQAAAAAAAAAeABUABQAAAAAAAAAfABUABQAAAAAAAAAgABUABQAAAAAAAAAhABUABQAAAAAAAAAiABUAAAAAAAAAAAAjABUAAAAAAAAAAAAkABUAAAAAAAAAAAAlABUAAQAAAAAAAAAmABUAAAAAAAAAAAAnABUAAAAAAAAAAAAAABYAAAAAAAAAAAABABYAAgAAAAAAAAACABYAAAAAAAAAAAADABYAAAAAAAAAAAAEABYAAAAAAAAAAAAFABYAAAAAAAAAAAAGABYAAQAAAAAAAAAHABYAAQAAAAAAAAAIABYAAAAAAAAAAAAJABYAAgAAAAAAAAAKABYAAgAAAAAAAAALABYAAAAAAAAAAAAMABYAAQAAAAAAAAANABYAAAAAAAAAAAAOABYAAQAAAAAAAAAPABYAAAAAAAAAAAAQABYAAAAAAAAAAAARABYAAAAAAAAAAAASABYAAAAAAAAAAAATABYAAQAAAAAAAAAUABYAAgAAAAAAAAAVABYAAAAAAAAAAAAWABYAAQAAAAAAAAAXABYAAAAAAAAAAAAYABYAAAAAAAAAAAAZABYAAAAAAAAAAAAaABYAAAAAAAAAAAAbABYAAQAAAAAAAAAcABYAAAAAAAAAAAAdABYABQAAAAAAAAAeABYABQAAAAAAAAAfABYABQAAAAAAAAAgABYAAQAAAAAAAAAhABYAAAAAAAAAAAAiABYAAAAAAAAAAAAjABYAAgAAAAAAAAAkABYAAAAAAAAAAAAlABYAAAAAAAAAAAAmABYAAAAAAAAAAAAnABYAAAAAAAAAAAAAABcAAAAAAAAAAAABABcAAQAAAAAAAAACABcAAAAAAAAAAAADABcAAAAAAAAAAAAEABcAAAAAAAAAAAAFABcAAgAAAAAAAAAGABcAAQAAAAAAAAAHABcAAQAAAAAAAAAIABcAAAAAAAAAAAAJABcAAAAAAAAAAAAKABcAAAAAAAAAAAALABcAAQAAAAAAAAAMABcAAAAAAAAAAAANABcAAAAAAAAAAAAOABcAAAAAAAAAAAAPABcAAQAAAAAAAAAQABcAAgAAAAAAAAARABcAAgAAAAAAAAASABcAAAAAAAAAAAATABcAAgAAAAAAAAAUABcAAQAAAAAAAAAVABcAAQAAAAAAAAAWABcAAgAAAAAAAAAXABcAAAAAAAAAAAAYABcAAAAAAAAAAAAZABcAAQAAAAAAAAAaABcAAgAAAAAAAAAbABcAAQAAAAAAAAAcABcAAQAAAAAAAAAdABcAAQAAAAAAAAAeABcAAAAAAAAAAAAfABcAAQAAAAAAAAAgABcAAQAAAAAAAAAhABcAAQAAAAAAAAAiABcAAAAAAAAAAAAjABcAAgAAAAAAAAAkABcAAQAAAAAAAAAlABcAAAAAAAAAAAAmABcAAAAAAAAAAAAnABcAAQAAAAAAAAAAABgAAAAAAAAAAAABABgAAQAAAAAAAAACABgAAAAAAAAAAAADABgAAAAAAAAAAAAEABgAAAAAAAAAAAAFABgAAgAAAAAAAAAGABgAAAAAAAAAAAAHABgAAAAAAAAAAAAIABgAAQAAAAAAAAAJABgAAQAAAAAAAAAKABgAAAAAAAAAAAALABgAAgAAAAAAAAAMABgAAAAAAAAAAAANABgAAAAAAAAAAAAOABgAAQAAAAAAAAAPABgAAAAAAAAAAAAQABgAAQAAAAAAAAARABgAAQAAAAAAAAASABgAAgAAAAAAAAATABgAAAAAAAAAAAAUABgAAQAAAAAAAAAVABgAAQAAAAAAAAAWABgAAQAAAAAAAAAXABgAAAAAAAAAAAAYABgAAAAAAAAAAAAZABgAAAAAAAAAAAAaABgAAAAAAAAAAAAbABgAAAAAAAAAAAAcABgAAAAAAAAAAAAdABgAAAAAAAAAAAAeABgAAQAAAAAAAAAfABgAAQAAAAAAAAAgABgAAQAAAAAAAAAhABgAAQAAAAAAAAAiABgAAAAAAAAAAAAjABgAAAAAAAAAAAAkABgAAAAAAAAAAAAlABgAAAAAAAAAAAAmABgAAAAAAAAAAAAnABgAAAAAAAAAAAAAABkAAAAAAAAAAAABABkAAAAAAAAAAAACABkAAQAAAAAAAAADABkAAAAAAAAAAAAEABkAAAAAAAAAAAAFABkAAAAAAAAAAAAGABkAAQAAAAAAAAAHABkAAAAAAAAAAAAIABkAAAAAAAAAAAAJABkAAgAAAAAAAAAKABkAAQAAAAAAAAALABkAAAAAAAAAAAAMABkAAAAAAAAAAAANABkAAAAAAAAAAAAOABkAAgAAAAAAAAAPABkAAgAAAAAAAAAQABkAAAAAAAAAAAARABkAAQAAAAAAAAASABkAAAAAAAAAAAATABkAAAAAAAAAAAAUABkAAgAAAAAAAAAVABkAAAAAAAAAAAAWABkAAQAAAAAAAAAXABkAAAAAAAAAAAAYABkAAAAAAAAAAAAZABkAAAAAAAAAAAAaABkAAQAAAAAAAAAbABkAAgAAAAAAAAAcABkAAgAAAAAAAAAdABkAAQAAAAAAAAAeABkAAQAAAAAAAAAfABkAAQAAAAAAAAAgABkAAQAAAAAAAAAhABkAAAAAAAAAAAAiABkAAgAAAAAAAAAjABkAAQAAAAAAAAAkABkAAAAAAAAAAAAlABkAAAAAAAAAAAAmABkAAQAAAAAAAAAnABkAAQAAAAAAAAAAABoAAAAAAAAAAAABABoAAAAAAAAAAAACABoAAQAAAAAAAAADABoAAAAAAAAAAAAEABoAAAAAAAAAAAAFABoAAQAAAAAAAAAGABoAAQAAAAAAAAAHABoAAAAAAAAAAAAIABoAAAAAAAAAAAAJABoAAAAAAAAAAAAKABoAAAAAAAAAAAALABoAAgAAAAAAAAAMABoAAAAAAAAAAAANABoAAAAAAAAAAAAOABoAAgAAAAAAAAAPABoAAAAAAAAAAAAQABoAAQAAAAAAAAARABoAAAAAAAAAAAASABoAAQAAAAAAAAATABoAAQAAAAAAAAAUABoAAAAAAAAAAAAVABoAAQAAAAAAAAAWABoAAQAAAAAAAAAXABoAAgAAAAAAAAAYABoAAQAAAAAAAAAZABoAAQAAAAAAAAAaABoAAAAAAAAAAAAbABoAAQAAAAAAAAAcABoAAAAAAAAAAAAdABoAAQAAAAAAAAAeABoAAQAAAAAAAAAfABoAAAAAAAAAAAAgABoAAAAAAAAAAAAhABoAAAAAAAAAAAAiABoAAAAAAAAAAAAjABoAAAAAAAAAAAAkABoAAgAAAAAAAAAlABoAAAAAAAAAAAAmABoAAQAAAAAAAAAnABoAAAAAAAAAAAAAABsAAAAAAAAAAAABABsAAAAAAAAAAAACABsAAQAAAAAAAAADABsAAAAAAAAAAAAEABsAAAAAAAAAAAAFABsAAgAAAAAAAAAGABsAAAAAAAAAAAAHABsAAAAAAAAAAAAIABsAAQAAAAAAAAAJABsAAAAAAAAAAAAKABsAAAAAAAAAAAALABsAAQAAAAAAAAAMABsAAgAAAAAAAAANABsAAAAAAAAAAAAOABsAAAAAAAAAAAAPABsAAAAAAAAAAAAQABsAAQAAAAAAAAARABsAAAAAAAAAAAASABsAAAAAAAAAAAATABsAAgAAAAAAAAAUABsAAQAAAAAAAAAVABsAAAAAAAAAAAAWABsAAAAAAAAAAAAXABsAAAAAAAAAAAAYABsAAAAAAAAAAAAZABsAAgAAAAAAAAAaABsAAAAAAAAAAAAbABsAAgAAAAAAAAAcABsAAQAAAAAAAAAdABsAAAAAAAAAAAAeABsAAAAAAAAAAAAfABsAAQAAAAAAAAAgABsAAAAAAAAAAAAhABsAAAAAAAAAAAAiABsAAAAAAAAAAAAjABsAAgAAAAAAAAAkABsAAQAAAAAAAAAlABsAAAAAAAAAAAAmABsAAQAAAAAAAAAnABsAAQAAAAAAAAA=")
+tile_set = SubResource("TileSet_qnost")
+
+[node name="Crops" type="TileMapLayer" parent="."]
+tile_set = SubResource("TileSet_wnkbs")
+
+[node name="Objects" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Workshop" parent="Objects" instance=ExtResource("90_wkshp")]
+position = Vector2(256, 96)
+
+[node name="Shop" parent="Objects" instance=ExtResource("18_h8e4i")]
+position = Vector2(192, 96)
+
+[node name="Tree" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 16)
+choppable = false
+
+[node name="Tree2" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(16, 16)
+choppable = false
+
+[node name="Tree3" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(32, 16)
+choppable = false
+
+[node name="Tree4" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(48, 16)
+choppable = false
+
+[node name="Tree5" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(64, 16)
+choppable = false
+
+[node name="Tree6" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(80, 16)
+choppable = false
+
+[node name="Tree7" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(96, 16)
+choppable = false
+
+[node name="Tree8" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(112, 16)
+choppable = false
+
+[node name="Tree9" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(128, 16)
+choppable = false
+
+[node name="Tree10" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(144, 16)
+choppable = false
+
+[node name="Tree11" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(160, 16)
+choppable = false
+
+[node name="Tree12" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(176, 16)
+choppable = false
+
+[node name="Tree13" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(192, 16)
+choppable = false
+
+[node name="Tree14" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(208, 16)
+choppable = false
+
+[node name="Tree15" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(224, 16)
+choppable = false
+
+[node name="Tree16" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(240, 16)
+choppable = false
+
+[node name="Tree17" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(256, 16)
+choppable = false
+
+[node name="Tree18" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(272, 16)
+choppable = false
+
+[node name="Tree19" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(288, 16)
+choppable = false
+
+[node name="Tree20" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(304, 16)
+choppable = false
+
+[node name="Tree21" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(320, 16)
+choppable = false
+
+[node name="Tree22" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(336, 16)
+choppable = false
+
+[node name="Tree23" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(352, 16)
+choppable = false
+
+[node name="Tree24" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(368, 16)
+choppable = false
+
+[node name="Tree25" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(384, 16)
+choppable = false
+
+[node name="Tree26" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(400, 16)
+choppable = false
+
+[node name="Tree27" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(416, 16)
+choppable = false
+
+[node name="Tree28" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(432, 16)
+choppable = false
+
+[node name="Tree29" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(448, 16)
+choppable = false
+
+[node name="Tree30" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(464, 16)
+choppable = false
+
+[node name="Tree31" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(480, 16)
+choppable = false
+
+[node name="Tree32" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(496, 16)
+choppable = false
+
+[node name="Tree33" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(512, 16)
+choppable = false
+
+[node name="Tree34" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(528, 16)
+choppable = false
+
+[node name="Tree35" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(544, 16)
+choppable = false
+
+[node name="Tree36" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(560, 16)
+choppable = false
+
+[node name="Tree37" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(576, 16)
+choppable = false
+
+[node name="Tree38" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(592, 16)
+choppable = false
+
+[node name="Tree39" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(608, 16)
+choppable = false
+
+[node name="Tree40" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 16)
+choppable = false
+
+[node name="Tree41" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 32)
+choppable = false
+
+[node name="Tree42" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 32)
+choppable = false
+
+[node name="Tree43" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 48)
+choppable = false
+
+[node name="Tree44" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(384, 48)
+
+[node name="Tree45" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(528, 48)
+
+[node name="Tree46" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 48)
+choppable = false
+
+[node name="Tree47" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 64)
+choppable = false
+
+[node name="Tree48" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 64)
+choppable = false
+
+[node name="Tree49" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 80)
+choppable = false
+
+[node name="Tree50" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(448, 80)
+
+[node name="Tree51" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(528, 80)
+
+[node name="Tree52" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(560, 80)
+
+[node name="Tree53" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(608, 80)
+
+[node name="Tree54" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 80)
+choppable = false
+
+[node name="Tree55" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 96)
+choppable = false
+
+[node name="Tree56" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(608, 96)
+
+[node name="Tree57" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 96)
+choppable = false
+
+[node name="Tree58" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 112)
+choppable = false
+
+[node name="Tree59" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(352, 112)
+
+[node name="Tree60" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(400, 112)
+
+[node name="Tree61" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(592, 112)
+
+[node name="Tree62" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 112)
+choppable = false
+
+[node name="Tree63" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 128)
+choppable = false
+
+[node name="Tree64" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(352, 128)
+
+[node name="Tree65" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(608, 128)
+
+[node name="Tree66" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 128)
+choppable = false
+
+[node name="Tree67" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 144)
+choppable = false
+
+[node name="Tree68" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(512, 144)
+
+[node name="Tree69" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 144)
+choppable = false
+
+[node name="Tree70" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 160)
+choppable = false
+
+[node name="Tree71" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(496, 160)
+
+[node name="Tree72" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(608, 160)
+
+[node name="Tree73" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 160)
+choppable = false
+
+[node name="Tree74" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 176)
+choppable = false
+
+[node name="Tree75" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(464, 176)
+
+[node name="Tree76" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(576, 176)
+
+[node name="Tree77" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 176)
+choppable = false
+
+[node name="Tree78" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 192)
+choppable = false
+
+[node name="Tree79" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(560, 192)
+
+[node name="Tree80" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 192)
+choppable = false
+
+[node name="Tree81" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 208)
+choppable = false
+
+[node name="Tree82" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 208)
+choppable = false
+
+[node name="Tree83" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 224)
+choppable = false
+
+[node name="Tree84" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(448, 224)
+
+[node name="Tree85" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 224)
+choppable = false
+
+[node name="Tree86" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 240)
+choppable = false
+
+[node name="Tree87" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(176, 240)
+
+[node name="Tree88" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(528, 240)
+
+[node name="Tree89" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 240)
+choppable = false
+
+[node name="Tree90" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 256)
+choppable = false
+
+[node name="Tree91" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(368, 256)
+
+[node name="Tree92" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(400, 256)
+
+[node name="Tree93" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 256)
+choppable = false
+
+[node name="Tree94" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 272)
+choppable = false
+
+[node name="Tree95" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(16, 272)
+
+[node name="Tree96" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(112, 272)
+
+[node name="Tree97" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(176, 272)
+
+[node name="Tree98" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(272, 272)
+
+[node name="Tree99" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(416, 272)
+
+[node name="Tree100" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 272)
+choppable = false
+
+[node name="Tree101" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 288)
+choppable = false
+
+[node name="Tree102" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(416, 288)
+
+[node name="Tree103" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 288)
+choppable = false
+
+[node name="Tree104" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 304)
+choppable = false
+
+[node name="Tree105" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(128, 304)
+
+[node name="Tree106" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 304)
+choppable = false
+
+[node name="Tree107" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 320)
+choppable = false
+
+[node name="Tree108" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(32, 320)
+
+[node name="Tree109" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(592, 320)
+
+[node name="Tree110" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 320)
+choppable = false
+
+[node name="Tree111" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 336)
+choppable = false
+
+[node name="Tree112" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(192, 336)
+
+[node name="Tree113" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(288, 336)
+
+[node name="Tree114" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 336)
+choppable = false
+
+[node name="Tree115" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 352)
+choppable = false
+
+[node name="Tree116" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(112, 352)
+
+[node name="Tree117" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(208, 352)
+
+[node name="Tree118" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(576, 352)
+
+[node name="Tree119" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(592, 352)
+
+[node name="Tree120" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 352)
+choppable = false
+
+[node name="Tree121" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 368)
+choppable = false
+
+[node name="Tree122" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(176, 368)
+
+[node name="Tree123" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(304, 368)
+
+[node name="Tree124" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(336, 368)
+
+[node name="Tree125" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 368)
+choppable = false
+
+[node name="Tree126" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 384)
+choppable = false
+
+[node name="Tree127" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(112, 384)
+
+[node name="Tree128" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(224, 384)
+
+[node name="Tree129" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 384)
+choppable = false
+
+[node name="Tree130" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 400)
+choppable = false
+
+[node name="Tree131" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(192, 400)
+
+[node name="Tree132" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(288, 400)
+
+[node name="Tree133" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 400)
+choppable = false
+
+[node name="Tree134" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 416)
+choppable = false
+
+[node name="Tree135" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(480, 416)
+
+[node name="Tree136" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 416)
+choppable = false
+
+[node name="Tree137" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 432)
+choppable = false
+
+[node name="Tree138" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 432)
+choppable = false
+
+[node name="Tree139" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(0, 448)
+choppable = false
+
+[node name="Tree140" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(16, 448)
+choppable = false
+
+[node name="Tree141" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(32, 448)
+choppable = false
+
+[node name="Tree142" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(48, 448)
+choppable = false
+
+[node name="Tree143" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(64, 448)
+choppable = false
+
+[node name="Tree144" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(80, 448)
+choppable = false
+
+[node name="Tree145" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(96, 448)
+choppable = false
+
+[node name="Tree146" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(112, 448)
+choppable = false
+
+[node name="Tree147" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(128, 448)
+choppable = false
+
+[node name="Tree148" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(144, 448)
+choppable = false
+
+[node name="Tree149" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(160, 448)
+choppable = false
+
+[node name="Tree150" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(176, 448)
+choppable = false
+
+[node name="Tree151" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(192, 448)
+choppable = false
+
+[node name="Tree152" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(208, 448)
+choppable = false
+
+[node name="Tree153" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(224, 448)
+choppable = false
+
+[node name="Tree154" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(240, 448)
+choppable = false
+
+[node name="Tree155" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(256, 448)
+choppable = false
+
+[node name="Tree156" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(272, 448)
+choppable = false
+
+[node name="Tree157" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(288, 448)
+choppable = false
+
+[node name="Tree158" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(304, 448)
+choppable = false
+
+[node name="Tree159" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(320, 448)
+choppable = false
+
+[node name="Tree160" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(336, 448)
+choppable = false
+
+[node name="Tree161" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(352, 448)
+choppable = false
+
+[node name="Tree162" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(368, 448)
+choppable = false
+
+[node name="Tree163" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(384, 448)
+choppable = false
+
+[node name="Tree164" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(400, 448)
+choppable = false
+
+[node name="Tree165" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(416, 448)
+choppable = false
+
+[node name="Tree166" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(432, 448)
+choppable = false
+
+[node name="Tree167" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(448, 448)
+choppable = false
+
+[node name="Tree168" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(464, 448)
+choppable = false
+
+[node name="Tree169" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(480, 448)
+choppable = false
+
+[node name="Tree170" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(496, 448)
+choppable = false
+
+[node name="Tree171" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(512, 448)
+choppable = false
+
+[node name="Tree172" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(528, 448)
+choppable = false
+
+[node name="Tree173" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(544, 448)
+choppable = false
+
+[node name="Tree174" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(560, 448)
+choppable = false
+
+[node name="Tree175" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(576, 448)
+choppable = false
+
+[node name="Tree176" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(592, 448)
+choppable = false
+
+[node name="Tree177" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(608, 448)
+choppable = false
+
+[node name="Tree178" parent="Objects" instance=ExtResource("19_4lmeg")]
+position = Vector2(624, 448)
+choppable = false
+
+[node name="Player" parent="Objects" instance=ExtResource("20_0cp0l")]
+position = Vector2(136, 144)
+wobble_speed = 30.0
+
+[node name="Cursor" type="Node2D" parent="."]
+z_index = 10
+script = ExtResource("22_gngh3")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="UI" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("23_0n3wm")

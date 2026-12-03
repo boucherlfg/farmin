@@ -1,0 +1,26 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/obstacle.gd" id="1_wwo6w"]
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="2_4103c"]
+[ext_resource type="Texture2D" path="res://art/workshop.png" id="2_g1tdj"]
+[ext_resource type="Resource" path="res://data/recipes/water_source.tres" id="3_0t7iv"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4103c"]
+size = Vector2(46, 46)
+
+[node name="Workshop" type="Node2D" groups=["obstacle"]]
+script = ExtResource("1_wwo6w")
+kind = "workshop"
+size = Vector2i(3, 3)
+recipes = Array[ExtResource("2_4103c")]([ExtResource("3_0t7iv")])
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -48)
+texture = ExtResource("2_g1tdj")
+centered = false
+
+[node name="Body" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(24, -24)
+shape = SubResource("RectangleShape2D_4103c")

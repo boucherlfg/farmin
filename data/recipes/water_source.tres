@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RecipeData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_ph537"]
+[ext_resource type="Resource" path="res://data/items/wood.tres" id="2_etf34"]
+[ext_resource type="Resource" path="res://data/items/water_source.tres" id="3_oigm0"]
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="4_0la2j"]
+
+[resource]
+script = ExtResource("4_0la2j")
+output = ExtResource("3_oigm0")
+costs = Dictionary[ExtResource("1_ph537"), int]({
+ExtResource("2_etf34"): 10
+})

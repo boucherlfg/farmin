@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://art/icon_acorn.png" id="1_bt0o5"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_rtgy5"]
+
+[resource]
+script = ExtResource("2_rtgy5")
+display_name = "Acorn"
+icon = ExtResource("1_bt0o5")
+sell_price = 2
+plants_tree = true

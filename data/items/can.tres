@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://art/icon_can.png" id="1_ujr71"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_o0ubq"]
+
+[resource]
+script = ExtResource("2_o0ubq")
+display_name = "Watering can"
+icon = ExtResource("1_ujr71")
+tool_kind = "can"

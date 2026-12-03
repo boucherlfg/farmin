@@ -1,0 +1,52 @@
+[gd_resource type="TileSet" load_steps=13 format=3]
+
+[ext_resource type="Texture2D" path="res://art/grass0.png" id="1_epwjk"]
+[ext_resource type="Texture2D" path="res://art/grass1.png" id="2_cwrmq"]
+[ext_resource type="Texture2D" path="res://art/grass2.png" id="3_8ssxj"]
+[ext_resource type="Texture2D" path="res://art/tilled.png" id="4_vbpm7"]
+[ext_resource type="Texture2D" path="res://art/wet.png" id="5_qyidg"]
+[ext_resource type="Texture2D" path="res://art/water.png" id="6_j1lg3"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pyjx6"]
+texture = ExtResource("1_epwjk")
+0:0/0 = 0
+0:0/0/custom_data_0 = "grass"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ujjsl"]
+texture = ExtResource("2_cwrmq")
+0:0/0 = 0
+0:0/0/custom_data_0 = "grass"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hjx4d"]
+texture = ExtResource("3_8ssxj")
+0:0/0 = 0
+0:0/0/custom_data_0 = "grass"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7fcbf"]
+texture = ExtResource("4_vbpm7")
+0:0/0 = 0
+0:0/0/custom_data_0 = "tilled"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_up46m"]
+texture = ExtResource("5_qyidg")
+0:0/0 = 0
+0:0/0/custom_data_0 = "wet"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5aelg"]
+texture = ExtResource("6_j1lg3")
+0:0/animation_frame_0/duration = 0.5
+0:0/animation_frame_1/duration = 0.5
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:0/0/custom_data_0 = "water"
+
+[resource]
+physics_layer_0/collision_layer = 1
+custom_data_layer_0/name = "kind"
+custom_data_layer_0/type = 4
+sources/0 = SubResource("TileSetAtlasSource_pyjx6")
+sources/1 = SubResource("TileSetAtlasSource_ujjsl")
+sources/2 = SubResource("TileSetAtlasSource_hjx4d")
+sources/3 = SubResource("TileSetAtlasSource_7fcbf")
+sources/4 = SubResource("TileSetAtlasSource_up46m")
+sources/5 = SubResource("TileSetAtlasSource_5aelg")
