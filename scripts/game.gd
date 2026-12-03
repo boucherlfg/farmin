@@ -436,13 +436,25 @@ func _spawn_wild_plant() -> void:
 		var t := Vector2i(randi_range(r.position.x, r.end.x - 1), randi_range(r.position.y, r.end.y - 1))
 		if ground_kind(t) == Kind.GRASS and not obstacles.has(t) and not crops.has(t) \
 				and not wild.has(t) and t != player_tile:
-			var seed_item: ItemData = WILD_SEEDS.pick_random()
+			var seed_item := _pick_wild_seed()
 			var sprite := Sprite2D.new()
 			sprite.texture = seed_item.crop.wild_texture
 			sprite.position = Vector2(t) * T + Vector2(T, T) / 2.0
 			wild_node.add_child(sprite)
 			wild[t] = {"seed": seed_item, "sprite": sprite}
 			return
+
+## Random wild seed, weighted so that valuable crops are rarer (weight = 1 / base value).
+func _pick_wild_seed() -> ItemData:
+	var total := 0.0
+	for sd in WILD_SEEDS:
+		total += 1.0 / sd.crop.produce.base_value
+	var roll := randf() * total
+	for sd in WILD_SEEDS:
+		roll -= 1.0 / sd.crop.produce.base_value
+		if roll <= 0.0:
+			return sd
+	return WILD_SEEDS[0]
 
 ## Pick a wild plant by hand: gives seeds (not the vegetable itself).
 func forage(t: Vector2i) -> void:
