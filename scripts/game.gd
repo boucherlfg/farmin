@@ -11,9 +11,9 @@ const MAX_ACORNS := 2
 const BARE_TIME := Vector2(60.0, 75.0)  ## seconds until unplanted tilled soil turns back into grass
 const MAX_TREES := 300  ## sprouts and young trees count too
 const SPROUT_SPAWN_TIME := Vector2(60.0, 120.0)  ## seconds between wild sprouts
-const WOOD_PER_TREE := 3
+const WOOD_PER_HIT := 1  ## wood for every successful chop (a tree takes TREE_HITS)
 const BOULDER_HITS := 4
-const ROCKS_PER_BOULDER := 3
+const ROCKS_PER_HIT := 1  ## rocks for every successful swing (a boulder takes BOULDER_HITS)
 const MAX_BOULDERS := 150  ## hard limit
 const BOULDER_SPAWN_TIME := Vector2(60.0, 120.0)  ## seconds between new boulders
 const START_BOULDERS := 3
@@ -460,18 +460,17 @@ func _spawn_boulder() -> void:
 			return
 
 func mine(n: Node) -> void:
+	if not add_item(ROCK, ROCKS_PER_HIT):
+		say("Inventory full!")
+		return
 	n.hits += 1
+	say("+%d rock" % ROCKS_PER_HIT)
 	if n.hits < BOULDER_HITS:
 		n.hit()
-		return
-	if not add_item(ROCK, ROCKS_PER_BOULDER):
-		n.hits -= 1
-		say("Inventory full!")
 		return
 	for t in n.tiles():
 		obstacles.erase(t)
 	n.fell()
-	say("Mined %d rocks." % ROCKS_PER_BOULDER)
 
 func _spawn_wild_plant(stage := 0) -> void:
 	var r := ground.get_used_rect()
@@ -548,27 +547,27 @@ func chop(n: Node) -> void:
 		n.hit()
 		say("This tree is too big to chop.")
 		return
-	var uproot: bool = n.stage < 2  # saplings can be pulled up but give nothing
-	if not uproot:
-		n.hits += 1
-		if n.hits < TREE_HITS:
-			n.hit()
-			return
-		if not add_item(WOOD, WOOD_PER_TREE):
-			n.hits -= 1
-			say("Inventory full!")
-			return
-	for t in n.tiles():
-		obstacles.erase(t)
-	if uproot:
+	if n.stage < 2:  # saplings can be pulled up but give nothing
+		for t in n.tiles():
+			obstacles.erase(t)
 		n.queue_free()
 		say("Uprooted the sapling.")
 		return
+	if not add_item(WOOD, WOOD_PER_HIT):
+		say("Inventory full!")
+		return
+	n.hits += 1
+	if n.hits < TREE_HITS:
+		n.hit()
+		say("+%d wood" % WOOD_PER_HIT)
+		return
+	for t in n.tiles():
+		obstacles.erase(t)
 	n.fell()
 	var acorns := randi_range(0, MAX_ACORNS)
 	if acorns > 0 and not add_item(ACORN, acorns):
 		acorns = 0
-	say("Got %d wood%s." % [WOOD_PER_TREE, " and %d acorn%s" % [acorns, "s" if acorns > 1 else ""] if acorns > 0 else ""])
+	say("+%d wood%s" % [WOOD_PER_HIT, " and %d acorn%s" % [acorns, "s" if acorns > 1 else ""] if acorns > 0 else ""])
 
 func harvest(t: Vector2i) -> void:
 	var produce: ItemData = crops[t].crop.produce
