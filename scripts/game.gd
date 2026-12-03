@@ -43,6 +43,7 @@ var wet_timers := {}  ## Vector2i -> seconds until that wet tile dries
 var obstacles := {}  ## Vector2i -> obstacle node (trees, shop, workshop, ...)
 
 var slot := 0
+var drag_from := -1   ## inventory slot currently being dragged, or -1
 var money := 50
 var water := WATER_MAX
 ## Stacks of {"item": ItemData, "n": int}. Empty stacks are removed, so only items you own show up.
@@ -108,6 +109,28 @@ func say(msg: String, secs := 2.5) -> void:
 
 # ---------------------------------------------------------------- input
 func _unhandled_input(event: InputEvent) -> void:
+	# Inventory drag & drop: press on an item to pick it up, release on a slot to move/swap it.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			for i in INV_SIZE:
+				if slot_rect(i).has_point(event.position):
+					if item_at(i) != null:
+						drag_from = i
+					return
+		elif drag_from >= 0:
+			var from := drag_from
+			drag_from = -1
+			for j in INV_SIZE:
+				if slot_rect(j).has_point(event.position):
+					if j == from:
+						if shop_open:
+							sell_slot(j)
+						elif not menu_open():
+							slot = j
+					else:
+						move_item(from, j)
+					break
+			return
 	if event is InputEventMouseButton and event.pressed and not menu_open() \
 			and (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
 		slot = posmod(slot + (-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1), INV_SIZE)
@@ -131,7 +154,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		for i in INV_SIZE:
 			if slot_rect(i).has_point(event.position):
 				hit = true
-				sell_slot(i)
 		if not hit:
 			shop_open = false
 		return
@@ -153,6 +175,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		slot = k - KEY_1
 	elif k == KEY_0:
 		slot = 9
+
+## Move the stack in slot a onto slot b (swap, or to the end if b is empty).
+func move_item(a: int, b: int) -> void:
+	b = mini(b, inventory.size() - 1)
+	if a == b or a >= inventory.size():
+		return
+	var tmp := inventory[a]
+	inventory[a] = inventory[b]
+	inventory[b] = tmp
+	if slot == a:
+		slot = b
+	elif slot == b:
+		slot = a
 
 func slot_rect(i: int) -> Rect2:
 	var vp := get_viewport_rect().size

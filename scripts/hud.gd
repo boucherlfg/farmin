@@ -40,7 +40,7 @@ func _draw() -> void:
 			continue
 		if r.has_point(m):
 			hover = s
-		draw_texture(item.icon, r.position + Vector2(2, 2))
+		draw_texture(item.icon, r.position + Vector2(2, 2), Color(1, 1, 1, 0.3) if s == game.drag_from else Color.WHITE)
 		var label := ""
 		if item.tool_kind == "can":
 			label = "%d/%d" % [game.water, game.WATER_MAX]
@@ -56,6 +56,10 @@ func _draw() -> void:
 		var rr: Rect2 = game.slot_rect(hover)
 		var w := font.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
 		text(Vector2(clampf(rr.position.x + 10 - w / 2.0, 2, vp.x - w - 2), rr.position.y - 8), tip, 9)
+
+	# dragged item follows the cursor
+	if game.drag_from >= 0 and game.item_at(game.drag_from) != null:
+		draw_texture(game.item_at(game.drag_from).icon, m - Vector2(8, 8))
 
 	# toast
 	if game.toast_time > 0.0:
