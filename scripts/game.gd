@@ -38,7 +38,6 @@ const WOOD := preload("res://data/items/wood.tres")
 const ACORN := preload("res://data/items/acorn.tres")
 const ROCK := preload("res://data/items/rock.tres")
 const PICKAXE := preload("res://data/items/pickaxe.tres")
-const TURNIP_SEED := preload("res://data/items/turnip_seed.tres")
 
 ## Seeds whose crops also grow wild (foraging a plant gives its produce, sometimes a seed).
 const WILD_SEEDS := [
@@ -70,7 +69,7 @@ var money := 50
 var water := WATER_MAX
 ## Stacks of {"item": ItemData, "n": int}. Empty stacks are removed, so only items you own show up.
 var inventory: Array[Dictionary] = [
-	{"item": HOE, "n": 1}, {"item": CAN, "n": 1}, {"item": AXE, "n": 1}, {"item": PICKAXE, "n": 1}, {"item": TURNIP_SEED, "n": 5}]
+	{"item": HOE, "n": 1}, {"item": CAN, "n": 1}, {"item": AXE, "n": 1}, {"item": PICKAXE, "n": 1}]
 
 var shop_open := false
 var workshop_open := false
@@ -101,7 +100,7 @@ func _ready() -> void:
 		_spawn_boulder()
 	for i in MAX_WILD / 2:
 		_spawn_wild_plant()
-	say("Plant turnips! 1-0 pick item, left click use.", 5.0)
+	say("Buy seeds at the shop or forage them. 1-0 pick item, left click use.", 5.0)
 
 func _process(delta: float) -> void:
 	toast_time = maxf(0.0, toast_time - delta)
