@@ -126,7 +126,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if shop_open and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var hit := shop_rect().has_point(event.position)
 		for i in menu_node.shop_items.size():
-			if shop_row(i).has_point(event.position):
+			if shop_slot(i).has_point(event.position):
 				buy(menu_node.shop_items[i])
 		for i in INV_SIZE:
 			if slot_rect(i).has_point(event.position):
@@ -161,6 +161,10 @@ func slot_rect(i: int) -> Rect2:
 func shop_rect() -> Rect2:
 	var vp := get_viewport_rect().size
 	return Rect2(vp.x / 2.0 - 110, vp.y / 2.0 - 45, 220, 90)
+
+## Slot i of the shop's stock, laid out like the inventory bar (20px slots, 22px pitch).
+func shop_slot(i: int) -> Rect2:
+	return Rect2(shop_rect().position + Vector2(8 + i * 22, 28), Vector2(20, 20))
 
 func shop_row(i: int) -> Rect2:
 	var r := shop_rect()

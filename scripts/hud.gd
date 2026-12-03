@@ -65,13 +65,20 @@ func _draw() -> void:
 	# shop menu: items for sale
 	if game.shop_open:
 		_panel("SHOP  -  seeds   (you have $%d)" % game.money)
+		var tip := ""
 		for i in game.menu_node.shop_items.size():
 			var stock: ItemData = game.menu_node.shop_items[i]
-			var row: Rect2 = game.shop_row(i)
-			if row.has_point(m):
-				draw_rect(row, Color(1, 1, 1, 0.15))
-			text(row.position + Vector2(4, 11), "%s   $%d   (have %d)" % [
-				stock.display_name, stock.buy_price, game.count_of(stock)])
+			var r: Rect2 = game.shop_slot(i)
+			var afford: bool = game.money >= stock.buy_price
+			draw_rect(r, Color(0, 0, 0, 0.55))
+			draw_rect(r, Color("ffd23f") if r.has_point(m) else Color(1, 1, 1, 0.25), false, 1.0)
+			draw_texture(stock.icon, r.position + Vector2(2, 2), Color.WHITE if afford else Color(1, 1, 1, 0.4))
+			text(r.position + Vector2(2, 28), "$%d" % stock.buy_price, 8,
+				Color("ffd23f") if afford else Color(1, 0.4, 0.4))
+			if r.has_point(m):
+				tip = "%s  -  click to buy  (have %d)" % [stock.display_name, game.count_of(stock)]
+		text(game.shop_rect().position + Vector2(10, 82), "Click an item in your bar to sell it." if tip == "" else tip, 8,
+			Color(1, 1, 1, 0.7))
 
 	# workshop menu: recipes
 	if game.workshop_open:
