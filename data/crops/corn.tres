@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CropData" load_steps=3 format=3]
+
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="1_qssv6"]
+[ext_resource type="Script" path="res://scripts/data/crop_data.gd" id="2_xvhwi"]
+
+[resource]
+script = ExtResource("2_xvhwi")
+display_name = "Corn"
+max_age = 6
+tile_source = 20
+produce = ExtResource("1_qssv6")

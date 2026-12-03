@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CropData" load_steps=3 format=3]
+
+[ext_resource type="Resource" path="res://data/items/wheat.tres" id="1_ahm1x"]
+[ext_resource type="Script" path="res://scripts/data/crop_data.gd" id="2_xu7cv"]
+
+[resource]
+script = ExtResource("2_xu7cv")
+display_name = "Wheat"
+tile_source = 8
+produce = ExtResource("1_ahm1x")

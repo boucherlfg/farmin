@@ -161,6 +161,78 @@ def crop_carrot(stage):
     save(im, f"carrot_{stage}")
 for s in range(4): crop_turnip(s); crop_carrot(s)
 
+# more crops: wheat, potato, tomato, corn, pumpkin (stage 0 = seeds, 1 = sprout, 2 = growing, 3 = ripe)
+def sprout(im, stage):
+    if stage == 0: px(im, [(6, 13), (9, 14), (8, 12), (7, 14)], "5a3a22")
+    else: px(im, [(8, 14), (8, 13), (8, 12), (7, 11), (9, 11), (6, 10), (10, 10)], G2); px(im, [(8, 11)], G)
+
+def crop_wheat(stage):
+    im = new()
+    if stage < 2: sprout(im, stage)
+    elif stage == 2:
+        for x in (5, 8, 11): px(im, [(x, y) for y in range(7, 15)], G)
+        px(im, [(4, 9), (6, 10), (7, 9), (9, 10), (10, 9), (12, 10)], G2)
+    else:
+        for x, top in ((5, 4), (8, 2), (11, 5)):
+            px(im, [(x, y) for y in range(top + 3, 15)], "c9a23c")
+            px(im, [(x, top), (x, top + 1), (x, top + 2), (x - 1, top + 1), (x + 1, top + 2), (x - 1, top + 3), (x + 1, top + 4)], "f2cf5a")
+        px(im, [(4, 12), (6, 11), (9, 12), (10, 11)], "a8832a")
+    save(im, f"wheat_{stage}")
+
+def crop_potato(stage):
+    im = new()
+    if stage < 2: sprout(im, stage)
+    elif stage == 2:
+        d = ImageDraw.Draw(im); d.ellipse([3, 6, 12, 14], fill=c(G)); d.ellipse([4, 6, 9, 10], fill=c(G2))
+        px(im, [(8, 14), (7, 14)], "5a3a22")
+    else:
+        d = ImageDraw.Draw(im); d.ellipse([3, 5, 12, 13], fill=c(G)); d.ellipse([4, 5, 8, 9], fill=c(G2))
+        d.ellipse([2, 12, 7, 15], fill=c("b88a52")); d.ellipse([8, 12, 13, 15], fill=c("a8783f"))
+        px(im, [(4, 13), (10, 13)], "7a5226")
+    save(im, f"potato_{stage}")
+
+def crop_tomato(stage):
+    im = new()
+    if stage < 2: sprout(im, stage)
+    elif stage == 2:
+        px(im, [(8, y) for y in range(6, 15)], G); px(im, [(6, 8), (7, 9), (10, 7), (9, 8), (5, 7), (11, 6), (6, 11), (10, 11)], G2)
+        px(im, [(7, 10), (9, 12)], "e8d84a")
+    else:
+        px(im, [(8, y) for y in range(4, 15)], G)
+        px(im, [(6, 6), (7, 7), (10, 5), (9, 6), (5, 5), (11, 4), (6, 10), (10, 9), (5, 9), (11, 8)], G2)
+        for x, y in ((6, 8), (10, 7), (7, 12), (10, 11), (5, 11)):
+            px(im, [(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)], "d83a2e"); px(im, [(x, y)], "f27a6a")
+    save(im, f"tomato_{stage}")
+
+def crop_corn(stage):
+    im = new()
+    if stage < 2: sprout(im, stage)
+    elif stage == 2:
+        px(im, [(8, y) for y in range(4, 15)], G)
+        px(im, [(7, 6), (6, 5), (5, 4), (9, 8), (10, 7), (11, 6), (7, 10), (6, 9), (5, 8), (9, 12), (10, 11)], G2)
+    else:
+        px(im, [(8, y) for y in range(1, 15)], G3)
+        px(im, [(7, 3), (6, 2), (5, 1), (9, 5), (10, 4), (11, 3), (7, 11), (6, 10), (5, 9), (9, 13), (10, 12), (11, 11)], G2)
+        for y in (6, 7, 8, 9): px(im, [(9, y), (10, y)], "f2cf3a")
+        px(im, [(10, 6), (9, 8)], "ffe680"); px(im, [(9, 5), (10, 5)], G)
+        for y in (8, 9, 10): px(im, [(6, y), (7, y)], "f2cf3a")
+        px(im, [(6, 8), (7, 10)], "ffe680"); px(im, [(6, 7), (7, 7)], G)
+    save(im, f"corn_{stage}")
+
+def crop_pumpkin(stage):
+    im = new()
+    if stage < 2: sprout(im, stage)
+    elif stage == 2:
+        px(im, [(4, 12), (5, 11), (6, 11), (7, 12), (8, 13), (9, 12), (10, 11), (11, 11), (12, 12)], G)
+        px(im, [(5, 10), (6, 9), (5, 9), (10, 10), (11, 9), (10, 9)], G2)
+        d = ImageDraw.Draw(im); d.ellipse([6, 12, 9, 14], fill=c("8fb838"))
+    else:
+        d = ImageDraw.Draw(im); d.ellipse([2, 6, 13, 15], fill=c("e8801a")); d.ellipse([5, 6, 10, 15], fill=c("f59a30"))
+        px(im, [(5, 8), (5, 9), (5, 12), (5, 13), (10, 8), (10, 12), (10, 13), (10, 9)], "b85e10")
+        px(im, [(7, 6), (8, 6), (7, 5), (8, 4)], "5a7a2a"); px(im, [(9, 5), (10, 4), (10, 5)], G)
+    save(im, f"pumpkin_{stage}")
+for s in range(4): crop_wheat(s); crop_potato(s); crop_tomato(s); crop_corn(s); crop_pumpkin(s)
+
 # ---------- icons ----------
 im = new()
 for i in range(10): px(im, [(3 + i, 13 - i), (4 + i, 13 - i)], "8a5a2e")
@@ -177,6 +249,31 @@ def packet(name, col, mark):
     rect(im, 4, 7, 8, 6, "f5ecd0"); px(im, mark, col); outline(im); save(im, name)
 packet("icon_turnip_seed", "b66cc9", [(7, 9), (8, 9), (7, 10), (8, 10), (7, 8), (8, 11)])
 packet("icon_carrot_seed", "ee8a22", [(7, 8), (8, 8), (7, 9), (8, 9), (7, 10), (8, 10), (8, 11)])
+
+packet("icon_wheat_seed", "d9b441", [(7, 8), (8, 8), (7, 9), (8, 10), (7, 11), (8, 11)])
+packet("icon_potato_seed", "a8783f", [(6, 9), (7, 8), (8, 8), (9, 9), (9, 10), (8, 11), (7, 11), (6, 10)])
+packet("icon_tomato_seed", "d83a2e", [(6, 9), (7, 8), (8, 8), (9, 9), (9, 10), (8, 11), (7, 11), (6, 10)])
+packet("icon_corn_seed", "e8c42a", [(7, 8), (8, 8), (7, 9), (8, 9), (7, 10), (8, 10), (7, 11), (8, 11)])
+packet("icon_pumpkin_seed", "e8801a", [(6, 9), (7, 8), (8, 8), (9, 9), (9, 10), (8, 11), (7, 11), (6, 10)])
+
+# harvest icons
+im = new()
+for x, top in ((4, 3), (8, 1), (12, 3)):
+    px(im, [(x, y) for y in range(top + 3, 14)], "c9a23c")
+    px(im, [(x, top), (x, top + 1), (x, top + 2), (x - 1, top + 1), (x + 1, top + 2), (x - 1, top + 3), (x + 1, top + 4)], "f2cf5a")
+rect(im, 3, 12, 11, 2, "8a5a2e"); outline(im); save(im, "icon_wheat")
+im = new(); d = ImageDraw.Draw(im); d.ellipse([2, 5, 13, 14], fill=c("b88a52")); d.ellipse([3, 5, 9, 9], fill=c("cda06a"))
+px(im, [(5, 10), (9, 8), (10, 11), (6, 12)], "7a5226"); outline(im); save(im, "icon_potato")
+im = new(); d = ImageDraw.Draw(im); d.ellipse([2, 5, 13, 15], fill=c("d83a2e")); d.ellipse([4, 6, 7, 9], fill=c("f27a6a"))
+px(im, [(7, 4), (8, 4), (9, 4), (6, 5), (10, 5), (8, 3), (8, 5)], G); outline(im); save(im, "icon_tomato")
+im = new(); d = ImageDraw.Draw(im); d.ellipse([5, 1, 11, 14], fill=c("f2cf3a"))
+for y in (3, 6, 9, 12): px(im, [(6, y), (8, y), (10, y)], "d9a920")
+px(im, [(6, 4), (7, 5)], "ffe680")
+d.polygon([(2, 14), (4, 6), (7, 11)], fill=c(G)); d.polygon([(14, 14), (12, 6), (9, 11)], fill=c(G2))
+outline(im); save(im, "icon_corn")
+im = new(); d = ImageDraw.Draw(im); d.ellipse([1, 5, 14, 15], fill=c("e8801a")); d.ellipse([5, 5, 10, 15], fill=c("f59a30"))
+px(im, [(4, 8), (4, 12), (11, 8), (11, 12)], "b85e10"); px(im, [(7, 4), (8, 4), (8, 3), (8, 2)], "5a7a2a")
+outline(im); save(im, "icon_pumpkin")
 
 im = new(); d = ImageDraw.Draw(im); d.ellipse([3, 6, 12, 14], fill=c("f4eef7")); d.ellipse([3, 6, 12, 10], fill=c("b66cc9"))
 px(im, [(8, 5), (7, 4), (9, 4), (6, 2), (10, 2), (8, 2)], G); outline(im); save(im, "icon_turnip")

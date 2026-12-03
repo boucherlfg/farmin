@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CropData" load_steps=3 format=3]
+
+[ext_resource type="Resource" path="res://data/items/tomato.tres" id="1_8qcig"]
+[ext_resource type="Script" path="res://scripts/data/crop_data.gd" id="2_sc0jv"]
+
+[resource]
+script = ExtResource("2_sc0jv")
+display_name = "Tomato"
+max_age = 5
+tile_source = 16
+produce = ExtResource("1_8qcig")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=4 format=3]
+
+[ext_resource type="Resource" path="res://data/crops/potato.tres" id="1_kbx3k"]
+[ext_resource type="Texture2D" path="res://art/icon_potato_seed.png" id="2_q4s64"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="3_kwu0g"]
+
+[resource]
+script = ExtResource("3_kwu0g")
+display_name = "Potato seed"
+icon = ExtResource("2_q4s64")
+sell_price = 7
+buy_price = 15
+crop = ExtResource("1_kbx3k")

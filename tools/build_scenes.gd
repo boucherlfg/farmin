@@ -67,7 +67,7 @@ func _crops_tileset() -> TileSet:
 	ts.tile_size = Vector2i(T, T)
 	# young plants are drawn at the bottom of their sprite; lift them to the tile centre
 	var lift := [5, 3, 0, 0]
-	for crop in ["turnip", "carrot"]:
+	for crop in ["turnip", "carrot", "wheat", "potato", "tomato", "corn", "pumpkin"]:
 		for stage in 4:
 			_add_tile(ts, "res://art/%s_%d.png" % [crop, stage]).texture_origin = Vector2i(0, lift[stage])
 	return ts

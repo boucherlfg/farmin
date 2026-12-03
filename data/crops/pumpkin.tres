@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CropData" load_steps=3 format=3]
+
+[ext_resource type="Resource" path="res://data/items/pumpkin.tres" id="1_7xenw"]
+[ext_resource type="Script" path="res://scripts/data/crop_data.gd" id="2_56xkj"]
+
+[resource]
+script = ExtResource("2_56xkj")
+display_name = "Pumpkin"
+max_age = 8
+tile_source = 24
+produce = ExtResource("1_7xenw")

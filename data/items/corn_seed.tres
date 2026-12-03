@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=4 format=3]
+
+[ext_resource type="Resource" path="res://data/crops/corn.tres" id="1_fu37l"]
+[ext_resource type="Texture2D" path="res://art/icon_corn_seed.png" id="2_1c600"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="3_4x6em"]
+
+[resource]
+script = ExtResource("3_4x6em")
+display_name = "Corn seed"
+icon = ExtResource("2_1c600")
+sell_price = 15
+buy_price = 30
+crop = ExtResource("1_fu37l")
