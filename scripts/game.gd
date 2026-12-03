@@ -6,20 +6,16 @@ const T := 16
 const WATER_MAX := 8
 const GROW_TIME := Vector2(20.0, 45.0)  ## seconds per growth stage (only while the soil is wet)
 const DRY_TIME := Vector2(20.0, 45.0)  ## seconds until wet soil dries out
-const TREE_HITS := 3
-const MAX_ACORNS := 2
 const BARE_TIME := Vector2(60.0, 75.0)  ## seconds until unplanted tilled soil turns back into grass
 const MAX_TREES := 300  ## sprouts and young trees count too
 const SPROUT_SPAWN_TIME := Vector2(60.0, 120.0)  ## seconds between wild sprouts
-const WOOD_PER_HIT := 1  ## wood for every successful chop (a tree takes TREE_HITS)
-const BOULDER_HITS := 4
-const ROCKS_PER_HIT := 1  ## rocks for every successful swing (a boulder takes BOULDER_HITS)
 const MAX_BOULDERS := 150  ## hard limit
 const BOULDER_SPAWN_TIME := Vector2(60.0, 120.0)  ## seconds between new boulders
 const START_BOULDERS := 3
 ## Seconds an action takes (stand still while it runs; moving or switching items cancels it).
+## Trees and boulders take their time from their PropData (data/props/).
 const ACTION_TIME := {"till": 0.5, "water": 0.5, "refill": 0.6, "plant": 0.6, "place": 0.9,
-		"harvest": 0.7, "forage": 0.9, "chop": 0.8, "mine": 1.0}
+		"harvest": 0.7, "forage": 0.9}
 const ORDER_COUNT := 3  ## requests on the task board
 const REACH := 3.0  ## tiles
 const MAX_WILD := 24  ## wild plants on the map at once
@@ -39,9 +35,6 @@ enum Kind { NONE, GRASS, TILLED, WET, WATER }
 const HOE := preload("res://data/items/hoe.tres")
 const CAN := preload("res://data/items/can.tres")
 const AXE := preload("res://data/items/axe.tres")
-const WOOD := preload("res://data/items/wood.tres")
-const ACORN := preload("res://data/items/acorn.tres")
-const ROCK := preload("res://data/items/rock.tres")
 const PICKAXE := preload("res://data/items/pickaxe.tres")
 
 ## Seeds whose crops also grow wild (foraging a plant gives its produce, sometimes a seed).
@@ -283,10 +276,9 @@ func _action_time(t: Vector2i) -> float:
 		match n.kind:
 			"water_source":
 				return ACTION_TIME.refill if item and item.tool_kind == "can" else 0.0
-			"tree":
-				return ACTION_TIME.chop if item and item.tool_kind == "axe" and n.choppable else 0.0
-			"boulder":
-				return ACTION_TIME.mine if item and item.tool_kind == "pickaxe" else 0.0
+			"tree", "boulder":
+				var workable: bool = item != null and n.prop != null and item.tool_kind == n.prop.tool_kind and n.choppable
+				return n.prop.time_per_hit if workable else 0.0
 		return 0.0
 	if wild.has(t):
 		return ACTION_TIME.forage if wild[t].stage >= 2 else 0.0
@@ -340,12 +332,9 @@ func _do_use(t: Vector2i) -> void:
 				if item and item.tool_kind == "can":
 					water = WATER_MAX
 					say("Watering can refilled.")
-			"tree":
-				if item and item.tool_kind == "axe":
-					chop(n)
-			"boulder":
-				if item and item.tool_kind == "pickaxe":
-					mine(n)
+			"tree", "boulder":
+				if item and n.prop and item.tool_kind == n.prop.tool_kind:
+					hit_prop(n)
 		return
 
 	if wild.has(t):
@@ -459,19 +448,6 @@ func _spawn_boulder() -> void:
 			obstacles[t] = b
 			return
 
-func mine(n: Node) -> void:
-	if not add_item(ROCK, ROCKS_PER_HIT):
-		say("Inventory full!")
-		return
-	n.hits += 1
-	say("+%d rock" % ROCKS_PER_HIT)
-	if n.hits < BOULDER_HITS:
-		n.hit()
-		return
-	for t in n.tiles():
-		obstacles.erase(t)
-	n.fell()
-
 func _spawn_wild_plant(stage := 0) -> void:
 	var r := ground.get_used_rect()
 	var player_tile := Vector2i((player.global_position / T).floor())
@@ -541,33 +517,37 @@ func _plant_tree(t: Vector2i) -> void:
 	$Objects.add_child(tree)
 	obstacles[t] = tree
 
-func chop(n: Node) -> void:
+## One successful hit on a prop (tree, boulder): drops resources every time, more when it breaks.
+func hit_prop(n: Node) -> void:
+	var p: PropData = n.prop
 	# the outer ring of trees is the world's wall
 	if not n.choppable:
 		n.hit()
-		say("This tree is too big to chop.")
+		say("This %s is too big to %s." % [p.display_name.to_lower(), "chop"])
 		return
-	if n.stage < 2:  # saplings can be pulled up but give nothing
+	if n.kind == "tree" and n.stage < 2:  # saplings can be pulled up but give nothing
 		for t in n.tiles():
 			obstacles.erase(t)
 		n.queue_free()
 		say("Uprooted the sapling.")
 		return
-	if not add_item(WOOD, WOOD_PER_HIT):
+	if not add_item(p.drop, p.amount_per_hit):
 		say("Inventory full!")
 		return
 	n.hits += 1
-	if n.hits < TREE_HITS:
+	var msg := "+%d %s" % [p.amount_per_hit, p.drop.display_name.to_lower()]
+	if n.hits < p.hit_points:
 		n.hit()
-		say("+%d wood" % WOOD_PER_HIT)
+		say(msg)
 		return
 	for t in n.tiles():
 		obstacles.erase(t)
 	n.fell()
-	var acorns := randi_range(0, MAX_ACORNS)
-	if acorns > 0 and not add_item(ACORN, acorns):
-		acorns = 0
-	say("+%d wood%s" % [WOOD_PER_HIT, " and %d acorn%s" % [acorns, "s" if acorns > 1 else ""] if acorns > 0 else ""])
+	if p.bonus_drop:
+		var bonus := randi_range(p.bonus_min, p.bonus_max)
+		if bonus > 0 and add_item(p.bonus_drop, bonus):
+			msg += " and %d %s" % [bonus, p.bonus_drop.display_name.to_lower()]
+	say(msg)
 
 func harvest(t: Vector2i) -> void:
 	var produce: ItemData = crops[t].crop.produce

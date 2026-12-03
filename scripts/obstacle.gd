@@ -6,6 +6,8 @@ extends Node2D
 @export var kind := "tree"  ## "tree", "boulder", "shop", ...
 @export var size := Vector2i.ONE  ## footprint in tiles
 @export var choppable := true  ## trees only
+## Trees and boulders: hit points, drops, tool and time per hit (see data/props/).
+@export var prop: PropData
 ## Shop only: the items it sells (price = the item's Buy Price).
 @export var shop_items: Array[ItemData] = []
 ## Workshop only: what it can build.
@@ -20,6 +22,8 @@ var grow_timer := 0.0
 var _shake: Tween
 
 func _ready() -> void:
+	if prop == null and ResourceLoader.exists("res://data/props/%s.tres" % kind):
+		prop = load("res://data/props/%s.tres" % kind)
 	if kind != "tree":
 		set_process(false)
 		return

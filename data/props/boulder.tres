@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PropData" load_steps=3 format=3]
+
+[ext_resource type="Resource" path="res://data/items/rock.tres" id="1_3ut4x"]
+[ext_resource type="Script" path="res://scripts/data/prop_data.gd" id="2_d58w4"]
+
+[resource]
+script = ExtResource("2_d58w4")
+display_name = "Boulder"
+tool_kind = "pickaxe"
+hit_points = 4
+time_per_hit = 1.0
+drop = ExtResource("1_3ut4x")
