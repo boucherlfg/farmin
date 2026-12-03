@@ -17,6 +17,9 @@ const ROCKS_PER_BOULDER := 3
 const MAX_BOULDERS := 150  ## hard limit
 const BOULDER_SPAWN_TIME := Vector2(60.0, 120.0)  ## seconds between new boulders
 const START_BOULDERS := 3
+## Seconds an action takes (stand still while it runs; moving or switching items cancels it).
+const ACTION_TIME := {"till": 0.5, "water": 0.5, "refill": 0.6, "plant": 0.6, "place": 0.9,
+		"harvest": 0.7, "forage": 0.9, "chop": 0.8, "mine": 1.0}
 const ORDER_COUNT := 3  ## requests on the task board
 const REACH := 3.0  ## tiles
 const MAX_WILD := 24  ## wild plants on the map at once
@@ -74,8 +77,9 @@ var inventory: Array[Dictionary] = [
 	{"item": HOE, "n": 1}, {"item": CAN, "n": 1}, {"item": AXE, "n": 1}, {"item": PICKAXE, "n": 1}]
 
 var workshop_open := false
+var action := {}  ## the action in progress: {"t", "dur", "tile", "slot", "pos"}; empty when idle
 var board_open := false
-var orders: Array[Dictionary] = []  ## {"item", "n", "reward", "duration", "state": "open"|"working"|"done", "progress"}
+var orders: Array[Dictionary] = []  ## {"item": ItemData, "n": int, "reward": int}
 var menu_node: Node  ## the Workshop or TaskBoard node that is currently open
 var toast := ""
 var toast_time := 0.0
@@ -111,6 +115,7 @@ func _process(delta: float) -> void:
 	toast_time = maxf(0.0, toast_time - delta)
 	player.frozen = menu_open()
 	_tick_soil(delta)
+	_tick_action(delta)
 	sprout_timer -= delta
 	if sprout_timer <= 0.0:
 		sprout_timer = randf_range(SPROUT_SPAWN_TIME.x, SPROUT_SPAWN_TIME.y)
@@ -128,11 +133,6 @@ func _process(delta: float) -> void:
 				w.stage += 1
 				w.timer = _roll(WILD_STAGE_TIME)
 				w.sprite.texture = w.seed.crop.wild_textures[w.stage]
-	for o in orders:
-		if o.state == "working":
-			o.progress += delta
-			if o.progress >= o.duration:
-				o.state = "done"
 	boulder_timer -= delta
 	if boulder_timer <= 0.0:
 		boulder_timer = randf_range(BOULDER_SPAWN_TIME.x, BOULDER_SPAWN_TIME.y)
@@ -261,8 +261,67 @@ func order_row(i: int) -> Rect2:
 	return Rect2(r.position + Vector2(6, 25 + i * 20), Vector2(r.size.x - 12, 18))
 
 # ---------------------------------------------------------------- actions
+## Left click: start the action under the cursor. It happens once its time has passed.
 func use() -> void:
+	if not action.is_empty():
+		return
 	var t := target_tile()
+	var dur := _action_time(t)
+	if dur <= 0.0:
+		_do_use(t)
+	else:
+		action = {"t": 0.0, "dur": dur, "tile": t, "slot": slot, "pos": player.global_position}
+
+## How long using the selected item on tile t takes. 0 = instant (menus, or nothing to do).
+func _action_time(t: Vector2i) -> float:
+	var kind := ground_kind(t)
+	if kind == Kind.NONE:
+		return 0.0
+	var item := item_at(slot)
+	if obstacles.has(t):
+		var n = obstacles[t]
+		match n.kind:
+			"water_source":
+				return ACTION_TIME.refill if item and item.tool_kind == "can" else 0.0
+			"tree":
+				return ACTION_TIME.chop if item and item.tool_kind == "axe" and n.choppable else 0.0
+			"boulder":
+				return ACTION_TIME.mine if item and item.tool_kind == "pickaxe" else 0.0
+		return 0.0
+	if wild.has(t):
+		return ACTION_TIME.forage if wild[t].stage >= 2 else 0.0
+	if crops.has(t) and crops[t].age >= crops[t].crop.max_age:
+		return ACTION_TIME.harvest
+	if item == null:
+		return 0.0
+	match item.tool_kind:
+		"hoe":
+			return ACTION_TIME.till if kind == Kind.GRASS else 0.0
+		"can":
+			if kind == Kind.WATER:
+				return ACTION_TIME.refill
+			return ACTION_TIME.water if kind == Kind.TILLED and water > 0 else 0.0
+		"axe", "pickaxe":
+			return 0.0
+	if item.place_scene or item.plants_tree:
+		return ACTION_TIME.place if kind == Kind.GRASS and not crops.has(t) and not wild.has(t) else 0.0
+	if item.crop and (kind == Kind.TILLED or kind == Kind.WET) and not crops.has(t):
+		return ACTION_TIME.plant
+	return 0.0
+
+func _tick_action(delta: float) -> void:
+	if action.is_empty():
+		return
+	if menu_open() or slot != action.slot or not in_reach(action.tile) or player.global_position.distance_to(action.pos) > 1.0:
+		action = {}  # cancelled
+		return
+	action.t += delta
+	if action.t >= action.dur:
+		var t: Vector2i = action.tile
+		action = {}
+		_do_use(t)
+
+func _do_use(t: Vector2i) -> void:
 	var kind := ground_kind(t)
 	if kind == Kind.NONE:
 		return
@@ -368,26 +427,18 @@ func _new_order() -> Dictionary:
 	var item: ItemData = WILD_SEEDS.pick_random().crop.produce
 	var n := randi_range(2, 6) if item.base_value < 50 else randi_range(1, 4)
 	var reward := int(round(n * item.base_value * randf_range(1.3, 1.8) / 5.0)) * 5
-	return {"item": item, "n": n, "reward": reward, "state": "open", "progress": 0.0,
-			"duration": 10.0 + reward / 8.0}  ## the work takes longer for bigger orders
+	return {"item": item, "n": n, "reward": reward}
 
-## Click a request: start the job (hands in the vegetables), or collect the money once it is done.
+## Hand in the vegetables for request i and collect the money.
 func use_order(i: int) -> void:
 	var o: Dictionary = orders[i]
-	match o.state:
-		"open":
-			if count_of(o.item) < o.n:
-				say("You need %d %s." % [o.n, o.item.display_name.to_lower()])
-				return
-			remove_item(o.item, o.n)
-			o.state = "working"
-			say("Order started - it takes a while.")
-		"working":
-			say("Still working on it...")
-		"done":
-			money += o.reward
-			orders[i] = _new_order()
-			say("Order complete! +$%d" % o.reward)
+	if count_of(o.item) < o.n:
+		say("You need %d %s." % [o.n, o.item.display_name.to_lower()])
+		return
+	remove_item(o.item, o.n)
+	money += o.reward
+	orders[i] = _new_order()
+	say("Delivered! +$%d" % o.reward)
 
 func boulder_count() -> int:
 	var n := 0

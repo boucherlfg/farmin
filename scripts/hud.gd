@@ -59,14 +59,21 @@ func _draw() -> void:
 	if game.drag_from >= 0 and game.item_at(game.drag_from) != null:
 		draw_texture(game.item_at(game.drag_from).icon, m - Vector2(8, 8))
 
+	# progress bar of the action in progress, over its tile
+	if not game.action.is_empty():
+		var c: Vector2 = game.get_viewport().get_canvas_transform() * ((Vector2(game.action.tile) + Vector2(0.5, 0.0)) * game.T)
+		var bar := Rect2(c - Vector2(10, 5), Vector2(20, 4))
+		draw_rect(bar.grow(1), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * game.action.t / game.action.dur, bar.size.y)), Color("ffd23f"))
+
 	# toast
 	if game.toast_time > 0.0:
 		var w := font.get_string_size(game.toast, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		text(Vector2((vp.x - w) / 2.0, 24), game.toast, 10)
 
-	# task board: requests for vegetables (start the job, wait, then collect)
+	# task board: requests for vegetables
 	if game.board_open:
-		_panel("TASK BOARD  -  jobs take time")
+		_panel("TASK BOARD  -  deliver vegetables for cash")
 		var tip := ""
 		for i in game.orders.size():
 			var o: Dictionary = game.orders[i]
@@ -75,27 +82,13 @@ func _draw() -> void:
 			var ok: bool = have >= o.n
 			draw_rect(r, Color(0, 0, 0, 0.55))
 			draw_rect(r, Color("ffd23f") if r.has_point(m) else Color(1, 1, 1, 0.25), false, 1.0)
-			draw_texture(o.item.icon, r.position + Vector2(1, 1), Color.WHITE if (ok or o.state != "open") else Color(1, 1, 1, 0.55))
+			draw_texture(o.item.icon, r.position + Vector2(1, 1), Color.WHITE if ok else Color(1, 1, 1, 0.55))
 			text(r.position + Vector2(22, 13), "%d x %s" % [o.n, o.item.display_name], 9)
-			match o.state:
-				"open":
-					text(r.position + Vector2(112, 13), "(have %d)" % have, 8, Color(0.5, 1, 0.5) if ok else Color(1, 1, 1, 0.6))
-					text(r.position + Vector2(168, 13), "$%d" % o.reward, 9, Color("ffd23f"))
-					if r.has_point(m):
-						tip = "Click to start the job." if ok else "Not enough yet."
-				"working":
-					var bar := Rect2(r.position + Vector2(112, 6), Vector2(50, 6))
-					draw_rect(bar, Color(0, 0, 0, 0.6))
-					draw_rect(Rect2(bar.position, Vector2(bar.size.x * o.progress / o.duration, bar.size.y)), Color("7fd06a"))
-					text(r.position + Vector2(168, 13), "$%d" % o.reward, 9, Color(1, 1, 1, 0.5))
-					if r.has_point(m):
-						tip = "Working... %ds left." % ceili(o.duration - o.progress)
-				"done":
-					text(r.position + Vector2(112, 13), "Done!", 9, Color(0.5, 1, 0.5))
-					text(r.position + Vector2(168, 13), "$%d" % o.reward, 9, Color("ffd23f"))
-					if r.has_point(m):
-						tip = "Click to collect."
-		text(game.shop_rect().position + Vector2(10, 94), "Hand in vegetables, wait, then collect." if tip == "" else tip, 8,
+			text(r.position + Vector2(112, 13), "(have %d)" % have, 8, Color(0.5, 1, 0.5) if ok else Color(1, 1, 1, 0.6))
+			text(r.position + Vector2(168, 13), "$%d" % o.reward, 9, Color("ffd23f"))
+			if r.has_point(m):
+				tip = "Click to deliver." if ok else "Not enough yet."
+		text(game.shop_rect().position + Vector2(10, 94), "A new request appears after each delivery." if tip == "" else tip, 8,
 			Color(1, 1, 1, 0.7))
 
 	# workshop menu: recipes
