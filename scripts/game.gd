@@ -281,6 +281,8 @@ func _action_time(t: Vector2i) -> float:
 				return n.prop.time_per_hit if workable else 0.0
 		return 0.0
 	if wild.has(t):
+		if item and item.tool_kind == "hoe":
+			return ACTION_TIME.till
 		return ACTION_TIME.forage if wild[t].stage >= 2 else 0.0
 	if crops.has(t) and crops[t].age >= crops[t].crop.max_age:
 		return ACTION_TIME.harvest
@@ -338,6 +340,12 @@ func _do_use(t: Vector2i) -> void:
 		return
 
 	if wild.has(t):
+		if item and item.tool_kind == "hoe":
+			wild[t].sprite.queue_free()  # tilling uproots it
+			wild.erase(t)
+			ground.set_cell(t, SRC_TILLED, Vector2i.ZERO)
+			bare_timers[t] = _roll(BARE_TIME)
+			return
 		forage(t)
 		return
 
