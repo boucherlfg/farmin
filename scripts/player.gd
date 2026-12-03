@@ -7,6 +7,8 @@ extends CharacterBody2D
 
 var facing := Vector2i.DOWN
 var frozen := false
+var path: Array[Vector2] = []  ## waypoints (world positions) to walk through, set by click-to-move
+var stuck_time := 0.0
 var walk_time := 0.0
 var work_time := 0.0
 var tool_sprite: Sprite2D  ## the held item, swung while working
@@ -23,16 +25,22 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var dir := Vector2.ZERO
-	if not frozen:
-		dir = Vector2(
-			int(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT))
-			- int(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),
-			int(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN))
-			- int(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
+	if frozen:
+		path.clear()
+	while not path.is_empty() and global_position.distance_to(path[0]) <= maxf(1.0, speed * delta):
+		path.remove_at(0)
+	if not path.is_empty():
+		dir = (path[0] - global_position).normalized()
 	if dir != Vector2.ZERO:
-		face(Vector2i(signi(int(dir.x)), 0) if absf(dir.x) >= absf(dir.y) else Vector2i(0, signi(int(dir.y))))
+		face(Vector2i(int(signf(dir.x)), 0) if absf(dir.x) >= absf(dir.y) else Vector2i(0, int(signf(dir.y))))
 	velocity = dir.normalized() * speed
 	move_and_slide()
+	if not path.is_empty():
+		stuck_time = stuck_time + delta if get_real_velocity().length() < speed * 0.3 else 0.0
+		if stuck_time > 0.4:  # blocked by something new
+			path.clear()
+	else:
+		stuck_time = 0.0
 	if _working():
 		_animate_work(delta)
 	else:

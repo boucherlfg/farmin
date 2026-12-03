@@ -102,7 +102,7 @@ func _ready() -> void:
 		_spawn_boulder()
 	for i in MAX_WILD / 2:
 		_spawn_wild_plant(randi_range(0, 2))
-	say("Forage wild plants for seeds. 1-0 pick item, left click use.", 5.0)
+	say("Forage wild plants for seeds. 1-0 pick item, left click use, right click walk.", 5.0)
 
 func _process(delta: float) -> void:
 	toast_time = maxf(0.0, toast_time - delta)
@@ -204,8 +204,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not hit:
 			board_open = false
 		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		if not menu_open():
+			walk_to(target_tile())
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if not menu_open() and in_reach(target_tile()):
+			player.path.clear()
 			var d: Vector2 = get_global_mouse_position() - player.center()
 			player.face(Vector2i(signi(int(d.x)), 0) if absf(d.x) > absf(d.y) else Vector2i(0, signi(int(d.y))))
 			use()
@@ -252,6 +257,46 @@ func shop_slot(i: int) -> Rect2:
 func order_row(i: int) -> Rect2:
 	var r := shop_rect()
 	return Rect2(r.position + Vector2(6, 25 + i * 20), Vector2(r.size.x - 12, 18))
+
+# ---------------------------------------------------------------- pathfinding
+func _walkable(c: Vector2i) -> bool:
+	var k := ground_kind(c)
+	return k != Kind.NONE and k != Kind.WATER and not obstacles.has(c)
+
+## Right click: walk to tile `goal` along the shortest route (A*). If the tile itself can't be
+## stood on (tree, water, boulder...), walk to the closest free tile next to it instead.
+func walk_to(goal: Vector2i) -> void:
+	var r := ground.get_used_rect()
+	if not r.has_point(goal):
+		return
+	var nav := AStarGrid2D.new()
+	nav.region = r
+	nav.cell_size = Vector2.ONE
+	nav.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	nav.update()
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var c := Vector2i(x, y)
+			nav.set_point_solid(c, not _walkable(c))
+	var start := Vector2i((player.global_position / T).floor())
+	if not r.has_point(start):
+		return
+	nav.set_point_solid(start, false)
+	var goals: Array[Vector2i] = [goal]
+	if not _walkable(goal):
+		goals = [goal + Vector2i.UP, goal + Vector2i.DOWN, goal + Vector2i.LEFT, goal + Vector2i.RIGHT]
+	var best: Array = []
+	for g in goals:
+		if not r.has_point(g) or nav.is_point_solid(g):
+			continue
+		var p := nav.get_id_path(start, g)
+		if not p.is_empty() and (best.is_empty() or p.size() < best.size()):
+			best = p
+	player.path.clear()
+	if best.size() < 2:
+		return
+	for i in range(1, best.size()):
+		player.path.append((Vector2(best[i]) + Vector2(0.5, 0.5)) * T)
 
 # ---------------------------------------------------------------- actions
 ## Left click: start the action under the cursor. It happens once its time has passed.
