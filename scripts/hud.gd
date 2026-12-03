@@ -1,5 +1,5 @@
 extends Control
-## Screen-space UI: money, inventory bar, toast, shop and workshop menus.
+## Screen-space UI: money, inventory bar, toast, task board and workshop menus.
 
 @onready var game = owner
 var font: Font = ThemeDB.fallback_font
@@ -51,8 +51,6 @@ func _draw() -> void:
 	if hover >= 0:
 		var hovered: ItemData = game.item_at(hover)
 		var tip := hovered.display_name
-		if game.shop_open and hovered.sell_price > 0:
-			tip += "  -  click to sell $%d" % hovered.sell_price
 		var rr: Rect2 = game.slot_rect(hover)
 		var w := font.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
 		text(Vector2(clampf(rr.position.x + 10 - w / 2.0, 2, vp.x - w - 2), rr.position.y - 8), tip, 9)
@@ -66,27 +64,9 @@ func _draw() -> void:
 		var w := font.get_string_size(game.toast, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		text(Vector2((vp.x - w) / 2.0, 24), game.toast, 10)
 
-	# shop menu: items for sale
-	if game.shop_open:
-		_panel("SHOP  -  seeds   (you have $%d)" % game.money)
-		var tip := ""
-		for i in game.menu_node.shop_items.size():
-			var stock: ItemData = game.menu_node.shop_items[i]
-			var r: Rect2 = game.shop_slot(i)
-			var afford: bool = game.money >= stock.buy_price
-			draw_rect(r, Color(0, 0, 0, 0.55))
-			draw_rect(r, Color("ffd23f") if r.has_point(m) else Color(1, 1, 1, 0.25), false, 1.0)
-			draw_texture(stock.icon, r.position + Vector2(2, 2), Color.WHITE if afford else Color(1, 1, 1, 0.4))
-			text(r.position + Vector2(2, 28), "$%d" % stock.buy_price, 8,
-				Color("ffd23f") if afford else Color(1, 0.4, 0.4))
-			if r.has_point(m):
-				tip = "%s  -  click to buy  (have %d)" % [stock.display_name, game.count_of(stock)]
-		text(game.shop_rect().position + Vector2(10, 82), "Click an item in your bar to sell it." if tip == "" else tip, 8,
-			Color(1, 1, 1, 0.7))
-
-	# task board: requests for vegetables
+	# task board: requests for vegetables (start the job, wait, then collect)
 	if game.board_open:
-		_panel("TASK BOARD  -  deliver vegetables for cash")
+		_panel("TASK BOARD  -  jobs take time")
 		var tip := ""
 		for i in game.orders.size():
 			var o: Dictionary = game.orders[i]
@@ -95,18 +75,32 @@ func _draw() -> void:
 			var ok: bool = have >= o.n
 			draw_rect(r, Color(0, 0, 0, 0.55))
 			draw_rect(r, Color("ffd23f") if r.has_point(m) else Color(1, 1, 1, 0.25), false, 1.0)
-			draw_texture(o.item.icon, r.position + Vector2(1, 1), Color.WHITE if ok else Color(1, 1, 1, 0.55))
+			draw_texture(o.item.icon, r.position + Vector2(1, 1), Color.WHITE if (ok or o.state != "open") else Color(1, 1, 1, 0.55))
 			text(r.position + Vector2(22, 13), "%d x %s" % [o.n, o.item.display_name], 9)
-			text(r.position + Vector2(112, 13), "(have %d)" % have, 8, Color(0.5, 1, 0.5) if ok else Color(1, 1, 1, 0.6))
-			text(r.position + Vector2(168, 13), "$%d" % o.reward, 9, Color("ffd23f"))
-			if r.has_point(m):
-				tip = "Click to deliver." if ok else "Not enough yet."
-		text(game.shop_rect().position + Vector2(10, 94), "New requests show up over time." if tip == "" else tip, 8,
+			match o.state:
+				"open":
+					text(r.position + Vector2(112, 13), "(have %d)" % have, 8, Color(0.5, 1, 0.5) if ok else Color(1, 1, 1, 0.6))
+					text(r.position + Vector2(168, 13), "$%d" % o.reward, 9, Color("ffd23f"))
+					if r.has_point(m):
+						tip = "Click to start the job." if ok else "Not enough yet."
+				"working":
+					var bar := Rect2(r.position + Vector2(112, 6), Vector2(50, 6))
+					draw_rect(bar, Color(0, 0, 0, 0.6))
+					draw_rect(Rect2(bar.position, Vector2(bar.size.x * o.progress / o.duration, bar.size.y)), Color("7fd06a"))
+					text(r.position + Vector2(168, 13), "$%d" % o.reward, 9, Color(1, 1, 1, 0.5))
+					if r.has_point(m):
+						tip = "Working... %ds left." % ceili(o.duration - o.progress)
+				"done":
+					text(r.position + Vector2(112, 13), "Done!", 9, Color(0.5, 1, 0.5))
+					text(r.position + Vector2(168, 13), "$%d" % o.reward, 9, Color("ffd23f"))
+					if r.has_point(m):
+						tip = "Click to collect."
+		text(game.shop_rect().position + Vector2(10, 94), "Hand in vegetables, wait, then collect." if tip == "" else tip, 8,
 			Color(1, 1, 1, 0.7))
 
 	# workshop menu: recipes
 	if game.workshop_open:
-		_panel("WORKSHOP  -  build tools")
+		_panel("WORKSHOP  -  build and craft")
 		var tip := ""
 		for i in game.menu_node.recipes.size():
 			var rec: RecipeData = game.menu_node.recipes[i]
@@ -121,5 +115,5 @@ func _draw() -> void:
 			draw_texture(rec.output.icon, r.position + Vector2(2, 2), Color.WHITE if ok else Color(1, 1, 1, 0.4))
 			if r.has_point(m):
 				tip = "%s  -  %s" % [rec.output.display_name, cost.strip_edges()]
-		text(game.shop_rect().position + Vector2(10, 82), "Hover a tool to see its cost." if tip == "" else tip, 8,
+		text(game.shop_rect().position + Vector2(10, 82), "Hover an item to see its cost." if tip == "" else tip, 8,
 			Color(1, 1, 1, 0.7))

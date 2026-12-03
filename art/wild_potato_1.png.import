@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgmiimpb8pp"
-path="res://.godot/imported/wild_carrot.png-97a49850e53ea12fa75028394866f221.ctex"
+uid="uid://ico81rceph8l"
+path="res://.godot/imported/wild_potato_1.png-75ec9045075d15e93cb9ccff4cca1c18.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/wild_carrot.png"
-dest_files=["res://.godot/imported/wild_carrot.png-97a49850e53ea12fa75028394866f221.ctex"]
+source_file="res://art/wild_potato_1.png"
+dest_files=["res://.godot/imported/wild_potato_1.png-75ec9045075d15e93cb9ccff4cca1c18.ctex"]
 
 [params]
 

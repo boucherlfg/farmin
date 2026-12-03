@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=4]
+[gd_scene load_steps=33 format=4]
 
 [ext_resource type="Script" path="res://scripts/game.gd" id="1_d13ii"]
 [ext_resource type="Texture2D" path="res://art/grass0.png" id="2_1u8w0"]
@@ -11,17 +11,15 @@
 [ext_resource type="Script" path="res://scripts/obstacle.gd" id="10_xuqvo"]
 [ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="11_qsp4k"]
 [ext_resource type="Resource" path="res://data/recipes/water_source.tres" id="12_kq58d"]
-[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="15_seu75"]
-[ext_resource type="Resource" path="res://data/items/turnip_seed.tres" id="16_htxhm"]
-[ext_resource type="Resource" path="res://data/items/carrot_seed.tres" id="17_jq2sk"]
-[ext_resource type="Resource" path="res://data/items/wheat_seed.tres" id="18_4k2k6"]
-[ext_resource type="PackedScene" path="res://scenes/shop.tscn" id="18_h8e4i"]
-[ext_resource type="Resource" path="res://data/items/potato_seed.tres" id="19_0rl1p"]
+[ext_resource type="Resource" path="res://data/recipes/turnip_seed.tres" id="13_0odxb"]
+[ext_resource type="Resource" path="res://data/recipes/carrot_seed.tres" id="14_lswn8"]
+[ext_resource type="Resource" path="res://data/recipes/wheat_seed.tres" id="15_a6jrf"]
+[ext_resource type="Resource" path="res://data/recipes/potato_seed.tres" id="16_xuqvo"]
+[ext_resource type="Resource" path="res://data/recipes/tomato_seed.tres" id="17_qsp4k"]
+[ext_resource type="Resource" path="res://data/recipes/corn_seed.tres" id="18_kq58d"]
 [ext_resource type="PackedScene" path="res://scenes/tree.tscn" id="19_4lmeg"]
+[ext_resource type="Resource" path="res://data/recipes/pumpkin_seed.tres" id="19_seu75"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="20_0cp0l"]
-[ext_resource type="Resource" path="res://data/items/tomato_seed.tres" id="20_ok6jj"]
-[ext_resource type="Resource" path="res://data/items/corn_seed.tres" id="21_facbu"]
-[ext_resource type="Resource" path="res://data/items/pumpkin_seed.tres" id="22_b1qrp"]
 [ext_resource type="Script" path="res://scripts/cursor.gd" id="22_gngh3"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="23_0n3wm"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="25_come4"]
@@ -90,20 +88,13 @@ position = Vector2(256, 96)
 script = ExtResource("10_xuqvo")
 kind = "workshop"
 size = Vector2i(3, 3)
-recipes = Array[ExtResource("11_qsp4k")]([ExtResource("12_kq58d")])
+recipes = Array[ExtResource("11_qsp4k")]([ExtResource("12_kq58d"), ExtResource("13_0odxb"), ExtResource("14_lswn8"), ExtResource("15_a6jrf"), ExtResource("16_xuqvo"), ExtResource("17_qsp4k"), ExtResource("18_kq58d"), ExtResource("19_seu75")])
 
 [node name="TaskBoard" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("91_board")]
 position = Vector2(320, 96)
 script = ExtResource("10_xuqvo")
 kind = "board"
 size = Vector2i(2, 2)
-
-[node name="Shop" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("18_h8e4i")]
-position = Vector2(192, 96)
-script = ExtResource("10_xuqvo")
-kind = "shop"
-size = Vector2i(3, 3)
-shop_items = Array[ExtResource("15_seu75")]([ExtResource("16_htxhm"), ExtResource("17_jq2sk"), ExtResource("18_4k2k6"), ExtResource("19_0rl1p"), ExtResource("20_ok6jj"), ExtResource("21_facbu"), ExtResource("22_b1qrp")])
 
 [node name="Tree" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 16)

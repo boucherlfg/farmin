@@ -18,10 +18,10 @@ const MAX_BOULDERS := 150  ## hard limit
 const BOULDER_SPAWN_TIME := Vector2(60.0, 120.0)  ## seconds between new boulders
 const START_BOULDERS := 3
 const ORDER_COUNT := 3  ## requests on the task board
-const ORDER_TIME := Vector2(180.0, 300.0)  ## seconds before an unfilled request is replaced
 const REACH := 3.0  ## tiles
 const MAX_WILD := 24  ## wild plants on the map at once
 const WILD_SPAWN_TIME := Vector2(15.0, 35.0)  ## seconds between new wild plants
+const WILD_STAGE_TIME := Vector2(40.0, 80.0)  ## seconds per growth stage of a wild plant (3 stages)
 const WILD_SEEDS_YIELD := Vector2i(1, 3)  ## seeds gained from one wild plant (min, max)
 const INV_SIZE := 10
 
@@ -56,7 +56,7 @@ const BOULDER_SCENE := preload("res://scenes/boulder.tscn")
 @onready var player = $Objects/Player
 
 var crops := {}  ## Vector2i -> {"crop": CropData, "age": int, "timer": float}
-var wild := {}  ## Vector2i -> {"seed": ItemData, "sprite": Sprite2D}
+var wild := {}  ## Vector2i -> {"seed": ItemData, "sprite": Sprite2D, "stage": int, "timer": float}
 var wild_node: Node2D
 var wild_timer := 0.0
 var boulder_timer := randf_range(BOULDER_SPAWN_TIME.x, BOULDER_SPAWN_TIME.y)
@@ -67,17 +67,16 @@ var obstacles := {}  ## Vector2i -> obstacle node (trees, shop, workshop, ...)
 
 var slot := 0
 var drag_from := -1   ## inventory slot currently being dragged, or -1
-var money := 50
+var money := 0
 var water := WATER_MAX
 ## Stacks of {"item": ItemData, "n": int}. Empty stacks are removed, so only items you own show up.
 var inventory: Array[Dictionary] = [
 	{"item": HOE, "n": 1}, {"item": CAN, "n": 1}, {"item": AXE, "n": 1}, {"item": PICKAXE, "n": 1}]
 
-var shop_open := false
 var workshop_open := false
 var board_open := false
-var orders: Array[Dictionary] = []  ## {"item": ItemData, "n": int, "reward": int, "time": float}
-var menu_node: Node  ## the Shop or Workshop node that is currently open
+var orders: Array[Dictionary] = []  ## {"item", "n", "reward", "duration", "state": "open"|"working"|"done", "progress"}
+var menu_node: Node  ## the Workshop or TaskBoard node that is currently open
 var toast := ""
 var toast_time := 0.0
 
@@ -105,8 +104,8 @@ func _ready() -> void:
 	for i in START_BOULDERS:
 		_spawn_boulder()
 	for i in MAX_WILD / 2:
-		_spawn_wild_plant()
-	say("Buy seeds at the shop or forage them. 1-0 pick item, left click use.", 5.0)
+		_spawn_wild_plant(randi_range(0, 2))
+	say("Forage wild plants for seeds. 1-0 pick item, left click use.", 5.0)
 
 func _process(delta: float) -> void:
 	toast_time = maxf(0.0, toast_time - delta)
@@ -121,10 +120,19 @@ func _process(delta: float) -> void:
 		wild_timer = randf_range(WILD_SPAWN_TIME.x, WILD_SPAWN_TIME.y)
 		if wild.size() < MAX_WILD:
 			_spawn_wild_plant()
-	for i in orders.size():
-		orders[i].time -= delta
-		if orders[i].time <= 0.0:
-			orders[i] = _new_order()
+	for t in wild:
+		var w: Dictionary = wild[t]
+		if w.stage < 2:
+			w.timer -= delta
+			if w.timer <= 0.0:
+				w.stage += 1
+				w.timer = _roll(WILD_STAGE_TIME)
+				w.sprite.texture = w.seed.crop.wild_textures[w.stage]
+	for o in orders:
+		if o.state == "working":
+			o.progress += delta
+			if o.progress >= o.duration:
+				o.state = "done"
 	boulder_timer -= delta
 	if boulder_timer <= 0.0:
 		boulder_timer = randf_range(BOULDER_SPAWN_TIME.x, BOULDER_SPAWN_TIME.y)
@@ -143,7 +151,7 @@ func ground_kind(c: Vector2i) -> int:
 	return Kind.NONE
 
 func menu_open() -> bool:
-	return shop_open or workshop_open or board_open
+	return workshop_open or board_open
 
 func target_tile() -> Vector2i:
 	return Vector2i((get_global_mouse_position() / T).floor())
@@ -171,9 +179,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			for j in INV_SIZE:
 				if slot_rect(j).has_point(event.position):
 					if j == from:
-						if shop_open:
-							sell_slot(j)
-						elif not menu_open():
+						if not menu_open():
 							slot = j
 					else:
 						move_item(from, j)
@@ -198,23 +204,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var hit := shop_rect().has_point(event.position)
 		for i in orders.size():
 			if order_row(i).has_point(event.position):
-				deliver(i)
+				use_order(i)
 		for i in INV_SIZE:
 			if slot_rect(i).has_point(event.position):
 				hit = true
 		if not hit:
 			board_open = false
-		return
-	if shop_open and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var hit := shop_rect().has_point(event.position)
-		for i in menu_node.shop_items.size():
-			if shop_slot(i).has_point(event.position):
-				buy(menu_node.shop_items[i])
-		for i in INV_SIZE:
-			if slot_rect(i).has_point(event.position):
-				hit = true
-		if not hit:
-			shop_open = false
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if not menu_open() and in_reach(target_tile()):
@@ -227,7 +222,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	var k := (event as InputEventKey).keycode
 	if menu_open():
 		if k == KEY_ESCAPE or k == KEY_E or k == KEY_SPACE:
-			shop_open = false
 			workshop_open = false
 			board_open = false
 		return
@@ -257,7 +251,7 @@ func shop_rect() -> Rect2:
 	var vp := get_viewport_rect().size
 	return Rect2(vp.x / 2.0 - 110, vp.y / 2.0 - 50, 220, 100)
 
-## Slot i of the shop's stock, laid out like the inventory bar (20px slots, 22px pitch).
+## Slot i of a menu's list of items, laid out like the inventory bar (20px slots, 22px pitch).
 func shop_slot(i: int) -> Rect2:
 	return Rect2(shop_rect().position + Vector2(8 + i * 22, 28), Vector2(20, 20))
 
@@ -265,10 +259,6 @@ func shop_slot(i: int) -> Rect2:
 func order_row(i: int) -> Rect2:
 	var r := shop_rect()
 	return Rect2(r.position + Vector2(6, 25 + i * 20), Vector2(r.size.x - 12, 18))
-
-func shop_row(i: int) -> Rect2:
-	var r := shop_rect()
-	return Rect2(r.position + Vector2(6, 25 + i * 16), Vector2(r.size.x - 12, 15))
 
 # ---------------------------------------------------------------- actions
 func use() -> void:
@@ -281,9 +271,6 @@ func use() -> void:
 	if obstacles.has(t):
 		var n = obstacles[t]
 		match n.kind:
-			"shop":
-				shop_open = true
-				menu_node = n
 			"workshop":
 				workshop_open = true
 				menu_node = n
@@ -381,18 +368,26 @@ func _new_order() -> Dictionary:
 	var item: ItemData = WILD_SEEDS.pick_random().crop.produce
 	var n := randi_range(2, 6) if item.base_value < 50 else randi_range(1, 4)
 	var reward := int(round(n * item.base_value * randf_range(1.3, 1.8) / 5.0)) * 5
-	return {"item": item, "n": n, "reward": reward, "time": randf_range(ORDER_TIME.x, ORDER_TIME.y)}
+	return {"item": item, "n": n, "reward": reward, "state": "open", "progress": 0.0,
+			"duration": 10.0 + reward / 8.0}  ## the work takes longer for bigger orders
 
-## Hand in the vegetables for request i and collect the money.
-func deliver(i: int) -> void:
+## Click a request: start the job (hands in the vegetables), or collect the money once it is done.
+func use_order(i: int) -> void:
 	var o: Dictionary = orders[i]
-	if count_of(o.item) < o.n:
-		say("You need %d %s." % [o.n, o.item.display_name.to_lower()])
-		return
-	remove_item(o.item, o.n)
-	money += o.reward
-	orders[i] = _new_order()
-	say("Delivered! +$%d" % o.reward)
+	match o.state:
+		"open":
+			if count_of(o.item) < o.n:
+				say("You need %d %s." % [o.n, o.item.display_name.to_lower()])
+				return
+			remove_item(o.item, o.n)
+			o.state = "working"
+			say("Order started - it takes a while.")
+		"working":
+			say("Still working on it...")
+		"done":
+			money += o.reward
+			orders[i] = _new_order()
+			say("Order complete! +$%d" % o.reward)
 
 func boulder_count() -> int:
 	var n := 0
@@ -408,7 +403,8 @@ func _spawn_boulder() -> void:
 	var player_tile := Vector2i((player.global_position / T).floor())
 	for attempt in 40:
 		var t := Vector2i(randi_range(r.position.x, r.end.x - 1), randi_range(r.position.y, r.end.y - 1))
-		if ground_kind(t) == Kind.GRASS and not obstacles.has(t) and not crops.has(t) 				and not wild.has(t) and t != player_tile:
+		if ground_kind(t) == Kind.GRASS and not obstacles.has(t) and not crops.has(t) \
+				and not wild.has(t) and t != player_tile:
 			var b: Node2D = BOULDER_SCENE.instantiate()
 			b.position = Vector2(t.x * T, (t.y + 1) * T)
 			$Objects.add_child(b)
@@ -429,7 +425,7 @@ func mine(n: Node) -> void:
 	n.fell()
 	say("Mined %d rocks." % ROCKS_PER_BOULDER)
 
-func _spawn_wild_plant() -> void:
+func _spawn_wild_plant(stage := 0) -> void:
 	var r := ground.get_used_rect()
 	var player_tile := Vector2i((player.global_position / T).floor())
 	for attempt in 40:
@@ -438,10 +434,10 @@ func _spawn_wild_plant() -> void:
 				and not wild.has(t) and t != player_tile:
 			var seed_item := _pick_wild_seed()
 			var sprite := Sprite2D.new()
-			sprite.texture = seed_item.crop.wild_texture
+			sprite.texture = seed_item.crop.wild_textures[stage]
 			sprite.position = Vector2(t) * T + Vector2(T, T) / 2.0
 			wild_node.add_child(sprite)
-			wild[t] = {"seed": seed_item, "sprite": sprite}
+			wild[t] = {"seed": seed_item, "sprite": sprite, "stage": stage, "timer": _roll(WILD_STAGE_TIME)}
 			return
 
 ## Random wild seed, weighted so that valuable crops are rarer (weight = 1 / base value).
@@ -458,6 +454,9 @@ func _pick_wild_seed() -> ItemData:
 
 ## Pick a wild plant by hand: gives seeds (not the vegetable itself).
 func forage(t: Vector2i) -> void:
+	if wild[t].stage < 2:
+		say("It hasn't flowered yet.")
+		return
 	var seed_item: ItemData = wild[t].seed
 	var n := randi_range(WILD_SEEDS_YIELD.x, WILD_SEEDS_YIELD.y)
 	if not add_item(seed_item, n):
@@ -482,7 +481,7 @@ func craft(r: RecipeData) -> void:
 	for item in r.costs:
 		remove_item(item, r.costs[item])
 	if add_item(r.output):
-		say("Built a %s!" % r.output.display_name.to_lower())
+		say("Crafted %s." % r.output.display_name.to_lower())
 	else:  # no room: give the materials back
 		for item in r.costs:
 			add_item(item, r.costs[item])
@@ -532,22 +531,6 @@ func harvest(t: Vector2i) -> void:
 	crop_layer.erase_cell(t)
 	bare_timers[t] = _roll(BARE_TIME)
 	say("Harvested a %s!" % produce.display_name.to_lower())
-
-func buy(item: ItemData) -> void:
-	if money < item.buy_price:
-		say("Not enough money.")
-	elif not add_item(item):
-		say("Inventory full!")
-	else:
-		money -= item.buy_price
-
-## Sell one item from inventory slot i (only while the shop is open).
-func sell_slot(i: int) -> void:
-	var item := item_at(i)
-	if item == null or item.sell_price <= 0:
-		return
-	money += item.sell_price
-	remove_from_slot(i)
 
 func _roll(range: Vector2) -> float:
 	return randf_range(range.x, range.y)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://i4vjm5x72kju"
-path="res://.godot/imported/wild_potato.png-eef2a3748a7d2ce64e442eccd7888f7d.ctex"
+uid="uid://bucm5kgp1ruuq"
+path="res://.godot/imported/wild_turnip_0.png-ba4f046b110bb7e2b65d024b16a9af7d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/wild_potato.png"
-dest_files=["res://.godot/imported/wild_potato.png-eef2a3748a7d2ce64e442eccd7888f7d.ctex"]
+source_file="res://art/wild_turnip_0.png"
+dest_files=["res://.godot/imported/wild_turnip_0.png-ba4f046b110bb7e2b65d024b16a9af7d.ctex"]
 
 [params]
 

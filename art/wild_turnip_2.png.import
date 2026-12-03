@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfqmuwvuntsbk"
-path="res://.godot/imported/wild_corn.png-6efee03d3111821d65421f166433096b.ctex"
+uid="uid://cmfl471sj51iv"
+path="res://.godot/imported/wild_turnip_2.png-27e0299dd0bf1718bf6dcdb14f80612f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/wild_corn.png"
-dest_files=["res://.godot/imported/wild_corn.png-6efee03d3111821d65421f166433096b.ctex"]
+source_file="res://art/wild_turnip_2.png"
+dest_files=["res://.godot/imported/wild_turnip_2.png-27e0299dd0bf1718bf6dcdb14f80612f.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cunxi55niheyw"
-path="res://.godot/imported/wild_tomato.png-45407df5ca4437cd0d411136e7fc4e15.ctex"
+uid="uid://iqlts5mmqdjw"
+path="res://.godot/imported/wild_tomato_0.png-9225a6324fc67810130a11c78cf1357c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/wild_tomato.png"
-dest_files=["res://.godot/imported/wild_tomato.png-45407df5ca4437cd0d411136e7fc4e15.ctex"]
+source_file="res://art/wild_tomato_0.png"
+dest_files=["res://.godot/imported/wild_tomato_0.png-9225a6324fc67810130a11c78cf1357c.ctex"]
 
 [params]
 

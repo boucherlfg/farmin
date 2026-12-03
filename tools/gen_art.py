@@ -233,22 +233,105 @@ def crop_pumpkin(stage):
     save(im, f"pumpkin_{stage}")
 for s in range(4): crop_wheat(s); crop_potato(s); crop_tomato(s); crop_corn(s); crop_pumpkin(s)
 
-# ---------- wild versions of every crop (muted, with grass tufts at the base) ----------
-def wild(name):
-    src = Image.open(os.path.join(OUT, f"{name}_3.png")).convert("RGBA")
+# ---------- wild plants: 3 stages each (0 seedling, 1 leafy, 2 flowering = ready to forage) ----------
+# darker greens so wild foliage reads against the grass
+_SAVED = (G, G2, G3)
+G, G2, G3 = "2a6e27", "38832f", "1f561e"
+def flower(im, cx, cy, petal, center="ffd23f"):
+    px(im, [(cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)], petal); px(im, [(cx, cy)], center)
+def stem(im, x, y0, y1, col=G): px(im, [(x, y) for y in range(y0, y1 + 1)], col)
+
+def wild_stage0(im):
+    px(im, [(8, 14), (8, 13), (7, 12), (9, 12)], G2); px(im, [(7, 14), (9, 14)], "4a9a35")
+
+def wild_turnip(stage):
     im = new()
-    for y in range(16):
-        for x in range(16):
-            r, g, b, a = src.getpixel((x, y))
-            if a == 0: continue
-            gray = (r + g + b) // 3
-            # wash out the colours and lean them toward dull green/brown
-            im.putpixel((x, y), (int((r * 0.6 + gray * 0.4) * 0.92), int((g * 0.6 + gray * 0.4) * 0.95), int((b * 0.6 + gray * 0.4) * 0.8), 255))
-    tuft = [(2, 14), (3, 13), (3, 14), (12, 14), (13, 13), (13, 14), (5, 15), (10, 15)]
-    for x, y in tuft:
-        if im.getpixel((x, y))[3] == 0: px(im, [(x, y)], "3f8a2c")
-    save(im, f"wild_{name}")
-for n in ("turnip", "carrot", "wheat", "potato", "tomato", "corn", "pumpkin"): wild(n)
+    if stage == 0: wild_stage0(im)
+    else:
+        for x0, y0, x1, y1 in ((3, 13, 7, 10), (12, 13, 9, 10), (5, 14, 8, 12), (11, 14, 8, 12)):
+            px(im, [(x0 + (x1 - x0) * i // 3, y0 + (y1 - y0) * i // 3) for i in range(4)], G2)
+        px(im, [(8, 13), (8, 12), (7, 13), (9, 13)], G)
+        if stage == 2:
+            stem(im, 8, 5, 12)
+            for x, y in ((8, 3), (5, 5), (11, 5), (6, 8), (10, 8)): flower(im, x, y, "e8d8f4", "b66cc9")
+    save(im, f"wild_turnip_{stage}")
+
+def wild_carrot(stage):
+    im = new()
+    if stage == 0: wild_stage0(im)
+    else:
+        for x in (6, 8, 10):
+            stem(im, x, 11 if stage == 1 else 9, 14, G)
+            px(im, [(x - 1, 11), (x + 1, 11), (x - 1, 13), (x + 1, 13)], G2)
+        if stage == 2:
+            stem(im, 8, 4, 9, G)
+            for x, y in ((6, 3), (7, 2), (8, 2), (9, 2), (10, 3), (7, 4), (9, 4), (8, 3), (5, 4), (11, 4)): px(im, [(x, y)], "f4f4ee")
+            px(im, [(8, 3)], "d86aa0")
+    save(im, f"wild_carrot_{stage}")
+
+def wild_wheat(stage):
+    im = new()
+    if stage == 0: wild_stage0(im)
+    else:
+        for x, top in ((4, 8), (6, 6), (8, 7), (10, 6), (12, 8)):
+            stem(im, x, top if stage == 1 else top - 2, 14, G if stage == 1 else "8aa83a")
+        if stage == 2:
+            for x, top in ((4, 6), (6, 4), (8, 5), (10, 4), (12, 6)):
+                px(im, [(x, top), (x, top + 1), (x - 1, top + 1), (x + 1, top + 2)], "c8b848"); px(im, [(x, top - 1)], "a89a8a")
+    save(im, f"wild_wheat_{stage}")
+
+def wild_potato(stage):
+    im = new()
+    if stage == 0: wild_stage0(im)
+    else:
+        d = ImageDraw.Draw(im); d.ellipse([3, 8, 12, 15], fill=c(G)); d.ellipse([4, 8, 9, 12], fill=c(G2))
+        px(im, [(5, 10), (7, 11), (10, 10), (9, 13), (6, 13)], G3)
+        if stage == 2:
+            for x, y in ((5, 8), (10, 8), (8, 6), (7, 11), (11, 12)): flower(im, x, y, "f4eef7", "ffd23f")
+    save(im, f"wild_potato_{stage}")
+
+def wild_tomato(stage):
+    im = new()
+    if stage == 0: wild_stage0(im)
+    else:
+        stem(im, 8, 8 if stage == 1 else 5, 14)
+        for x, y in ((6, 9), (10, 8), (5, 12), (11, 11)): px(im, [(x, y), (x + (1 if x < 8 else -1), y)], G2)
+        px(im, [(7, 10), (9, 12)], G3)
+        if stage == 2:
+            for x, y in ((6, 5), (10, 6), (7, 8)): flower(im, x, y, "f2e24a", "d9a920")
+            px(im, [(9, 10), (10, 10), (5, 12)], "d84a3a")
+    save(im, f"wild_tomato_{stage}")
+
+def wild_corn(stage):
+    im = new()
+    if stage == 0: wild_stage0(im)
+    else:
+        top = 8 if stage == 1 else 3
+        stem(im, 8, top, 14, G3)
+        for y in range(top + 2, 14, 3):
+            px(im, [(7, y), (6, y - 1), (5, y - 1), (9, y + 1), (10, y), (11, y)], G2)
+        if stage == 2:
+            px(im, [(8, 1), (8, 2), (7, 2), (9, 2), (6, 3), (10, 3), (7, 1), (9, 1)], "d8c07a")
+            px(im, [(9, 7), (9, 8), (10, 8)], "e8d86a")
+    save(im, f"wild_corn_{stage}")
+
+def wild_pumpkin(stage):
+    im = new()
+    if stage == 0: wild_stage0(im)
+    else:
+        px(im, [(3, 14), (4, 13), (5, 13), (6, 14), (7, 14), (8, 13), (9, 13), (10, 14), (11, 14), (12, 13)], G)
+        d = ImageDraw.Draw(im)
+        d.ellipse([3, 9, 7, 13], fill=c(G2)); d.ellipse([9, 8, 13, 12], fill=c(G2))
+        px(im, [(5, 11), (11, 10)], G3)
+        if stage == 2:
+            d.polygon([(6, 3), (10, 3), (9, 8), (7, 8)], fill=c("f2b020")); px(im, [(8, 4), (8, 5), (8, 6)], "e8801a")
+            stem(im, 8, 8, 12, G); px(im, [(4, 13), (3, 13)], "8fb838")
+    save(im, f"wild_pumpkin_{stage}")
+
+for _s in range(3):
+    wild_turnip(_s); wild_carrot(_s); wild_wheat(_s); wild_potato(_s); wild_tomato(_s); wild_corn(_s); wild_pumpkin(_s)
+
+G, G2, G3 = _SAVED
 
 # ---------- icons ----------
 im = new()
