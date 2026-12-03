@@ -341,8 +341,11 @@ func _do_use(t: Vector2i) -> void:
 
 	if wild.has(t):
 		if item and item.tool_kind == "hoe":
-			wild[t].sprite.queue_free()  # tilling uproots it
-			wild.erase(t)
+			if wild[t].stage >= 2:
+				forage(t)  # a mature plant gives its seeds
+			if wild.has(t):  # immature, or inventory was full
+				wild[t].sprite.queue_free()
+				wild.erase(t)
 			ground.set_cell(t, SRC_TILLED, Vector2i.ZERO)
 			bare_timers[t] = _roll(BARE_TIME)
 			return
