@@ -3,7 +3,7 @@ extends Node2D
 ## The node's origin is the BOTTOM-LEFT corner of its footprint, so y-sorting just works.
 ## Place and move these in the editor (snap to the 16px grid).
 
-@export var kind := "tree"  ## "tree" or "shop"
+@export var kind := "tree"  ## "tree", "boulder", "shop", ...
 @export var size := Vector2i.ONE  ## footprint in tiles
 @export var choppable := true  ## trees only
 ## Shop only: the items it sells (price = the item's Buy Price).

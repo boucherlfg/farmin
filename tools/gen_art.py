@@ -360,3 +360,24 @@ d.ellipse([3, 8, 12, 12], fill=c("3f7fd0")); px(im, [(5, 9), (6, 9), (9, 10), (1
 rect(im, 7, 1, 2, 7, "8a5a2e"); rect(im, 7, 1, 5, 2, "6b4423"); px(im, [(11, 3), (11, 4)], "5c8fd6")
 outline(im); save(im, "water_source")
 print("art written to", os.path.abspath(OUT))
+
+# ---------- boulder (16x16 world sprite), rock + pickaxe icons ----------
+im = new(); d = ImageDraw.Draw(im)
+d.ellipse([1, 4, 14, 15], fill=c("8a9099")); d.ellipse([2, 3, 11, 11], fill=c("a8aeb7"))
+d.ellipse([4, 4, 8, 7], fill=c("c8ced6"))
+px(im, [(10, 12), (11, 11), (12, 10), (12, 11), (9, 13)], "6c7280"); px(im, [(5, 10), (6, 11), (7, 12)], "767c88")
+outline(im); save(im, "boulder")
+
+im = new(); d = ImageDraw.Draw(im)
+d.ellipse([3, 6, 13, 14], fill=c("8a9099")); d.ellipse([4, 6, 10, 11], fill=c("a8aeb7")); px(im, [(5, 7), (6, 7)], "d6dce4")
+px(im, [(10, 12), (11, 11), (9, 13)], "6c7280")
+outline(im); save(im, "icon_rock")
+
+# pickaxe: wooden handle with a curved steel head
+im = new()
+for i in range(11): px(im, [(2 + i, 14 - i), (3 + i, 14 - i)], "8a5a2e")
+for x, y in ((5, 2), (6, 2), (7, 2), (8, 2), (9, 2), (10, 3), (11, 3), (12, 4), (13, 5), (13, 6), (4, 3), (3, 4), (3, 5)):
+    px(im, [(x, y)], "9aa4b0")
+for x, y in ((6, 3), (7, 3), (8, 3), (9, 3), (11, 4), (12, 5)): px(im, [(x, y)], "6c7684")
+px(im, [(7, 1), (8, 1)], "c8d0d8")
+outline(im); save(im, "icon_pickaxe")

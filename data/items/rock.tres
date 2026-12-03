@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://art/icon_rock.png" id="1_rqmsi"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_jn7y5"]
+
+[resource]
+script = ExtResource("2_jn7y5")
+display_name = "Rock"
+icon = ExtResource("1_rqmsi")
+sell_price = 3

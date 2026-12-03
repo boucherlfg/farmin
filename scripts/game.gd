@@ -12,10 +12,15 @@ const BARE_TIME := Vector2(60.0, 75.0)  ## seconds until unplanted tilled soil t
 const MAX_TREES := 300  ## sprouts and young trees count too
 const SPROUT_SPAWN_TIME := Vector2(60.0, 120.0)  ## seconds between wild sprouts
 const WOOD_PER_TREE := 3
+const BOULDER_HITS := 4
+const ROCKS_PER_BOULDER := 3
+const MAX_BOULDERS := 150  ## hard limit
+const BOULDER_SPAWN_TIME := Vector2(60.0, 120.0)  ## seconds between new boulders
+const START_BOULDERS := 3
 const REACH := 3.0  ## tiles
 const MAX_WILD := 24  ## wild plants on the map at once
 const WILD_SPAWN_TIME := Vector2(15.0, 35.0)  ## seconds between new wild plants
-const WILD_SEED_CHANCE := 0.4  ## chance that foraging also gives a seed
+const WILD_SEEDS_YIELD := Vector2i(1, 3)  ## seeds gained from one wild plant (min, max)
 const INV_SIZE := 10
 
 # Tile source ids in tilesets/ground.tres (grass variants are 0-2, water is 5)
@@ -31,6 +36,8 @@ const CAN := preload("res://data/items/can.tres")
 const AXE := preload("res://data/items/axe.tres")
 const WOOD := preload("res://data/items/wood.tres")
 const ACORN := preload("res://data/items/acorn.tres")
+const ROCK := preload("res://data/items/rock.tres")
+const PICKAXE := preload("res://data/items/pickaxe.tres")
 const TURNIP_SEED := preload("res://data/items/turnip_seed.tres")
 
 ## Seeds whose crops also grow wild (foraging a plant gives its produce, sometimes a seed).
@@ -41,6 +48,7 @@ const WILD_SEEDS := [
 	preload("res://data/items/pumpkin_seed.tres")]
 
 const TREE_SCENE := preload("res://scenes/tree.tscn")
+const BOULDER_SCENE := preload("res://scenes/boulder.tscn")
 
 @onready var ground: TileMapLayer = $Ground
 @onready var crop_layer: TileMapLayer = $Crops
@@ -50,6 +58,7 @@ var crops := {}  ## Vector2i -> {"crop": CropData, "age": int, "timer": float}
 var wild := {}  ## Vector2i -> {"seed": ItemData, "sprite": Sprite2D}
 var wild_node: Node2D
 var wild_timer := 0.0
+var boulder_timer := randf_range(BOULDER_SPAWN_TIME.x, BOULDER_SPAWN_TIME.y)
 var sprout_timer := randf_range(SPROUT_SPAWN_TIME.x, SPROUT_SPAWN_TIME.y)
 var bare_timers := {}  ## Vector2i -> seconds until that unplanted tilled tile reverts to grass
 var wet_timers := {}  ## Vector2i -> seconds until that wet tile dries
@@ -61,7 +70,7 @@ var money := 50
 var water := WATER_MAX
 ## Stacks of {"item": ItemData, "n": int}. Empty stacks are removed, so only items you own show up.
 var inventory: Array[Dictionary] = [
-	{"item": HOE, "n": 1}, {"item": CAN, "n": 1}, {"item": AXE, "n": 1}, {"item": TURNIP_SEED, "n": 5}]
+	{"item": HOE, "n": 1}, {"item": CAN, "n": 1}, {"item": AXE, "n": 1}, {"item": PICKAXE, "n": 1}, {"item": TURNIP_SEED, "n": 5}]
 
 var shop_open := false
 var workshop_open := false
@@ -88,6 +97,8 @@ func _ready() -> void:
 	wild_node.name = "Wild"
 	add_child(wild_node)
 	move_child(wild_node, crop_layer.get_index() + 1)  # above the ground, below the objects
+	for i in START_BOULDERS:
+		_spawn_boulder()
 	for i in MAX_WILD / 2:
 		_spawn_wild_plant()
 	say("Plant turnips! 1-0 pick item, left click use.", 5.0)
@@ -105,6 +116,10 @@ func _process(delta: float) -> void:
 		wild_timer = randf_range(WILD_SPAWN_TIME.x, WILD_SPAWN_TIME.y)
 		if wild.size() < MAX_WILD:
 			_spawn_wild_plant()
+	boulder_timer -= delta
+	if boulder_timer <= 0.0:
+		boulder_timer = randf_range(BOULDER_SPAWN_TIME.x, BOULDER_SPAWN_TIME.y)
+		_spawn_boulder()
 
 # ---------------------------------------------------------------- helpers
 func ground_kind(c: Vector2i) -> int:
@@ -253,6 +268,12 @@ func use() -> void:
 			"tree":
 				if item and item.tool_kind == "axe":
 					chop(n)
+			"boulder":
+				if item and item.tool_kind == "pickaxe":
+					mine(n)
+				else:
+					n.hit()
+					say("You need a pickaxe to mine this.")
 		return
 
 	if wild.has(t):
@@ -327,6 +348,41 @@ func _spawn_wild_sprout() -> void:
 			_plant_tree(t)
 			return
 
+func boulder_count() -> int:
+	var n := 0
+	for o in get_tree().get_nodes_in_group("obstacle"):
+		if o.kind == "boulder" and not o.is_queued_for_deletion():
+			n += 1
+	return n
+
+func _spawn_boulder() -> void:
+	if boulder_count() >= MAX_BOULDERS:
+		return
+	var r := ground.get_used_rect()
+	var player_tile := Vector2i((player.global_position / T).floor())
+	for attempt in 40:
+		var t := Vector2i(randi_range(r.position.x, r.end.x - 1), randi_range(r.position.y, r.end.y - 1))
+		if ground_kind(t) == Kind.GRASS and not obstacles.has(t) and not crops.has(t) 				and not wild.has(t) and t != player_tile:
+			var b: Node2D = BOULDER_SCENE.instantiate()
+			b.position = Vector2(t.x * T, (t.y + 1) * T)
+			$Objects.add_child(b)
+			obstacles[t] = b
+			return
+
+func mine(n: Node) -> void:
+	n.hits += 1
+	if n.hits < BOULDER_HITS:
+		n.hit()
+		return
+	if not add_item(ROCK, ROCKS_PER_BOULDER):
+		n.hits -= 1
+		say("Inventory full!")
+		return
+	for t in n.tiles():
+		obstacles.erase(t)
+	n.fell()
+	say("Mined %d rocks." % ROCKS_PER_BOULDER)
+
 func _spawn_wild_plant() -> void:
 	var r := ground.get_used_rect()
 	var player_tile := Vector2i((player.global_position / T).floor())
@@ -342,19 +398,16 @@ func _spawn_wild_plant() -> void:
 			wild[t] = {"seed": seed_item, "sprite": sprite}
 			return
 
-## Pick a wild plant by hand: gives its vegetable, and sometimes a seed.
+## Pick a wild plant by hand: gives seeds (not the vegetable itself).
 func forage(t: Vector2i) -> void:
 	var seed_item: ItemData = wild[t].seed
-	var produce: ItemData = seed_item.crop.produce
-	if not add_item(produce):
+	var n := randi_range(WILD_SEEDS_YIELD.x, WILD_SEEDS_YIELD.y)
+	if not add_item(seed_item, n):
 		say("Inventory full!")
 		return
-	var msg := "Picked a wild %s!" % produce.display_name.to_lower()
-	if randf() < WILD_SEED_CHANCE and add_item(seed_item):
-		msg += " (+ seed)"
 	wild[t].sprite.queue_free()
 	wild.erase(t)
-	say(msg)
+	say("Gathered %d %s." % [n, seed_item.display_name.to_lower() + ("s" if n > 1 else "")])
 
 func _place_object(scene: PackedScene, t: Vector2i) -> void:
 	var o: Node2D = scene.instantiate()
