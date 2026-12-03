@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="CropData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CropData" load_steps=4 format=3]
 
 [ext_resource type="Resource" path="res://data/items/turnip.tres" id="1_0nf5k"]
 [ext_resource type="Script" path="res://scripts/data/crop_data.gd" id="2_124lj"]
+[ext_resource type="Texture2D" path="res://art/wild_turnip.png" id="3_124lj"]
 
 [resource]
 script = ExtResource("2_124lj")
 display_name = "Turnip"
 produce = ExtResource("1_0nf5k")
+wild_texture = ExtResource("3_124lj")

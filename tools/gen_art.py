@@ -233,6 +233,23 @@ def crop_pumpkin(stage):
     save(im, f"pumpkin_{stage}")
 for s in range(4): crop_wheat(s); crop_potato(s); crop_tomato(s); crop_corn(s); crop_pumpkin(s)
 
+# ---------- wild versions of every crop (muted, with grass tufts at the base) ----------
+def wild(name):
+    src = Image.open(os.path.join(OUT, f"{name}_3.png")).convert("RGBA")
+    im = new()
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = src.getpixel((x, y))
+            if a == 0: continue
+            gray = (r + g + b) // 3
+            # wash out the colours and lean them toward dull green/brown
+            im.putpixel((x, y), (int((r * 0.6 + gray * 0.4) * 0.92), int((g * 0.6 + gray * 0.4) * 0.95), int((b * 0.6 + gray * 0.4) * 0.8), 255))
+    tuft = [(2, 14), (3, 13), (3, 14), (12, 14), (13, 13), (13, 14), (5, 15), (10, 15)]
+    for x, y in tuft:
+        if im.getpixel((x, y))[3] == 0: px(im, [(x, y)], "3f8a2c")
+    save(im, f"wild_{name}")
+for n in ("turnip", "carrot", "wheat", "potato", "tomato", "corn", "pumpkin"): wild(n)
+
 # ---------- icons ----------
 im = new()
 for i in range(10): px(im, [(3 + i, 13 - i), (4 + i, 13 - i)], "8a5a2e")

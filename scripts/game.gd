@@ -13,6 +13,9 @@ const MAX_TREES := 300  ## sprouts and young trees count too
 const SPROUT_SPAWN_TIME := Vector2(60.0, 120.0)  ## seconds between wild sprouts
 const WOOD_PER_TREE := 3
 const REACH := 3.0  ## tiles
+const MAX_WILD := 24  ## wild plants on the map at once
+const WILD_SPAWN_TIME := Vector2(15.0, 35.0)  ## seconds between new wild plants
+const WILD_SEED_CHANCE := 0.4  ## chance that foraging also gives a seed
 const INV_SIZE := 10
 
 # Tile source ids in tilesets/ground.tres (grass variants are 0-2, water is 5)
@@ -30,6 +33,13 @@ const WOOD := preload("res://data/items/wood.tres")
 const ACORN := preload("res://data/items/acorn.tres")
 const TURNIP_SEED := preload("res://data/items/turnip_seed.tres")
 
+## Seeds whose crops also grow wild (foraging a plant gives its produce, sometimes a seed).
+const WILD_SEEDS := [
+	preload("res://data/items/turnip_seed.tres"), preload("res://data/items/carrot_seed.tres"),
+	preload("res://data/items/wheat_seed.tres"), preload("res://data/items/potato_seed.tres"),
+	preload("res://data/items/tomato_seed.tres"), preload("res://data/items/corn_seed.tres"),
+	preload("res://data/items/pumpkin_seed.tres")]
+
 const TREE_SCENE := preload("res://scenes/tree.tscn")
 
 @onready var ground: TileMapLayer = $Ground
@@ -37,6 +47,9 @@ const TREE_SCENE := preload("res://scenes/tree.tscn")
 @onready var player = $Objects/Player
 
 var crops := {}  ## Vector2i -> {"crop": CropData, "age": int, "timer": float}
+var wild := {}  ## Vector2i -> {"seed": ItemData, "sprite": Sprite2D}
+var wild_node: Node2D
+var wild_timer := 0.0
 var sprout_timer := randf_range(SPROUT_SPAWN_TIME.x, SPROUT_SPAWN_TIME.y)
 var bare_timers := {}  ## Vector2i -> seconds until that unplanted tilled tile reverts to grass
 var wet_timers := {}  ## Vector2i -> seconds until that wet tile dries
@@ -71,6 +84,12 @@ func _ready() -> void:
 	cam.limit_top = r.position.y * T
 	cam.limit_right = r.end.x * T
 	cam.limit_bottom = r.end.y * T
+	wild_node = Node2D.new()
+	wild_node.name = "Wild"
+	add_child(wild_node)
+	move_child(wild_node, crop_layer.get_index() + 1)  # above the ground, below the objects
+	for i in MAX_WILD / 2:
+		_spawn_wild_plant()
 	say("Plant turnips! 1-0 pick item, left click use.", 5.0)
 
 func _process(delta: float) -> void:
@@ -81,6 +100,11 @@ func _process(delta: float) -> void:
 	if sprout_timer <= 0.0:
 		sprout_timer = randf_range(SPROUT_SPAWN_TIME.x, SPROUT_SPAWN_TIME.y)
 		_spawn_wild_sprout()
+	wild_timer -= delta
+	if wild_timer <= 0.0:
+		wild_timer = randf_range(WILD_SPAWN_TIME.x, WILD_SPAWN_TIME.y)
+		if wild.size() < MAX_WILD:
+			_spawn_wild_plant()
 
 # ---------------------------------------------------------------- helpers
 func ground_kind(c: Vector2i) -> int:
@@ -231,6 +255,10 @@ func use() -> void:
 					chop(n)
 		return
 
+	if wild.has(t):
+		forage(t)
+		return
+
 	if crops.has(t) and crops[t].age >= crops[t].crop.max_age:
 		harvest(t)
 		return
@@ -256,7 +284,7 @@ func use() -> void:
 		"axe":
 			pass
 		_:
-			var free_grass := kind == Kind.GRASS and not crops.has(t) \
+			var free_grass := kind == Kind.GRASS and not crops.has(t) and not wild.has(t) \
 					and Vector2i((player.global_position / T).floor()) != t
 			if item.place_scene:
 				if free_grass:
@@ -294,9 +322,39 @@ func _spawn_wild_sprout() -> void:
 	var player_tile := Vector2i((player.global_position / T).floor())
 	for attempt in 40:
 		var t := Vector2i(randi_range(r.position.x, r.end.x - 1), randi_range(r.position.y, r.end.y - 1))
-		if ground_kind(t) == Kind.GRASS and not obstacles.has(t) and not crops.has(t) and t != player_tile:
+		if ground_kind(t) == Kind.GRASS and not obstacles.has(t) and not crops.has(t) \
+				and not wild.has(t) and t != player_tile:
 			_plant_tree(t)
 			return
+
+func _spawn_wild_plant() -> void:
+	var r := ground.get_used_rect()
+	var player_tile := Vector2i((player.global_position / T).floor())
+	for attempt in 40:
+		var t := Vector2i(randi_range(r.position.x, r.end.x - 1), randi_range(r.position.y, r.end.y - 1))
+		if ground_kind(t) == Kind.GRASS and not obstacles.has(t) and not crops.has(t) \
+				and not wild.has(t) and t != player_tile:
+			var seed_item: ItemData = WILD_SEEDS.pick_random()
+			var sprite := Sprite2D.new()
+			sprite.texture = seed_item.crop.wild_texture
+			sprite.position = Vector2(t) * T + Vector2(T, T) / 2.0
+			wild_node.add_child(sprite)
+			wild[t] = {"seed": seed_item, "sprite": sprite}
+			return
+
+## Pick a wild plant by hand: gives its vegetable, and sometimes a seed.
+func forage(t: Vector2i) -> void:
+	var seed_item: ItemData = wild[t].seed
+	var produce: ItemData = seed_item.crop.produce
+	if not add_item(produce):
+		say("Inventory full!")
+		return
+	var msg := "Picked a wild %s!" % produce.display_name.to_lower()
+	if randf() < WILD_SEED_CHANCE and add_item(seed_item):
+		msg += " (+ seed)"
+	wild[t].sprite.queue_free()
+	wild.erase(t)
+	say(msg)
 
 func _place_object(scene: PackedScene, t: Vector2i) -> void:
 	var o: Node2D = scene.instantiate()
