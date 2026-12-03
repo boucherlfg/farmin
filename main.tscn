@@ -1,27 +1,32 @@
-[gd_scene load_steps=37 format=4 uid="uid://c0y8e6srxq373"]
+[gd_scene load_steps=35 format=4]
 
-[ext_resource type="Script" uid="uid://ssgm5uiy5gcv" path="res://scripts/game.gd" id="1_d13ii"]
-[ext_resource type="Texture2D" uid="uid://bmsqtd75m8trj" path="res://art/grass0.png" id="2_1u8w0"]
-[ext_resource type="Texture2D" uid="uid://bpuokdmcnkdey" path="res://art/grass1.png" id="3_0odxb"]
-[ext_resource type="Texture2D" uid="uid://d2bbu3x18dlxf" path="res://art/grass2.png" id="4_lswn8"]
-[ext_resource type="Texture2D" uid="uid://dxqaadar5cr2p" path="res://art/tilled.png" id="5_a6jrf"]
-[ext_resource type="Texture2D" uid="uid://uvkoc6vt17xs" path="res://art/wet.png" id="6_xuqvo"]
-[ext_resource type="Texture2D" uid="uid://b88u3x5t28ydm" path="res://art/water.png" id="7_qsp4k"]
-[ext_resource type="Texture2D" uid="uid://dcwfcuuivxrry" path="res://art/turnip_0.png" id="8_kq58d"]
-[ext_resource type="Texture2D" uid="uid://5phm28tiuwep" path="res://art/turnip_1.png" id="9_seu75"]
-[ext_resource type="Texture2D" uid="uid://ckq0evpctonhu" path="res://art/turnip_2.png" id="10_htxhm"]
-[ext_resource type="Texture2D" uid="uid://ddpsjwernrdbc" path="res://art/turnip_3.png" id="11_jq2sk"]
-[ext_resource type="Texture2D" uid="uid://d4hux0y7hs3ki" path="res://art/carrot_0.png" id="12_4k2k6"]
-[ext_resource type="Texture2D" uid="uid://c5muk8mnbd8xk" path="res://art/carrot_1.png" id="13_0rl1p"]
-[ext_resource type="Texture2D" uid="uid://db48m5oqbnlua" path="res://art/carrot_2.png" id="14_ok6jj"]
-[ext_resource type="Texture2D" uid="uid://c4xdc1htdyex1" path="res://art/carrot_3.png" id="15_facbu"]
+[ext_resource type="Script" path="res://scripts/game.gd" id="1_d13ii"]
+[ext_resource type="Texture2D" path="res://art/grass0.png" id="2_1u8w0"]
+[ext_resource type="Texture2D" path="res://art/grass1.png" id="3_0odxb"]
+[ext_resource type="Texture2D" path="res://art/grass2.png" id="4_lswn8"]
+[ext_resource type="Texture2D" path="res://art/tilled.png" id="5_a6jrf"]
+[ext_resource type="Texture2D" path="res://art/wet.png" id="6_xuqvo"]
+[ext_resource type="Texture2D" path="res://art/water.png" id="7_qsp4k"]
+[ext_resource type="TileSet" path="res://tilesets/crops.tres" id="8_a6jrf"]
+[ext_resource type="Script" path="res://scripts/obstacle.gd" id="10_xuqvo"]
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="11_qsp4k"]
+[ext_resource type="Resource" path="res://data/recipes/water_source.tres" id="12_kq58d"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="15_seu75"]
+[ext_resource type="Resource" path="res://data/items/turnip_seed.tres" id="16_htxhm"]
+[ext_resource type="Resource" path="res://data/items/carrot_seed.tres" id="17_jq2sk"]
+[ext_resource type="Resource" path="res://data/items/wheat_seed.tres" id="18_4k2k6"]
 [ext_resource type="PackedScene" path="res://scenes/shop.tscn" id="18_h8e4i"]
-[ext_resource type="PackedScene" path="res://scenes/workshop.tscn" id="90_wkshp"]
+[ext_resource type="Resource" path="res://data/items/potato_seed.tres" id="19_0rl1p"]
 [ext_resource type="PackedScene" path="res://scenes/tree.tscn" id="19_4lmeg"]
-[ext_resource type="PackedScene" path="res://scenes/board.tscn" id="91_board"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="20_0cp0l"]
+[ext_resource type="Resource" path="res://data/items/tomato_seed.tres" id="20_ok6jj"]
+[ext_resource type="Resource" path="res://data/items/corn_seed.tres" id="21_facbu"]
+[ext_resource type="Resource" path="res://data/items/pumpkin_seed.tres" id="22_b1qrp"]
 [ext_resource type="Script" path="res://scripts/cursor.gd" id="22_gngh3"]
-[ext_resource type="Script" uid="uid://b5jp8lf3s52qq" path="res://scripts/hud.gd" id="23_0n3wm"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="23_0n3wm"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="25_come4"]
+[ext_resource type="PackedScene" path="res://scenes/workshop.tscn" id="90_wkshp"]
+[ext_resource type="PackedScene" path="res://scenes/board.tscn" id="91_board"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pyjx6"]
 texture = ExtResource("2_1u8w0")
@@ -67,52 +72,6 @@ sources/3 = SubResource("TileSetAtlasSource_7fcbf")
 sources/4 = SubResource("TileSetAtlasSource_up46m")
 sources/5 = SubResource("TileSetAtlasSource_5aelg")
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4kgpq"]
-texture = ExtResource("8_kq58d")
-0:0/0 = 0
-0:0/0/texture_origin = Vector2i(0, 5)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ghuou"]
-texture = ExtResource("9_seu75")
-0:0/0 = 0
-0:0/0/texture_origin = Vector2i(0, 3)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_uunom"]
-texture = ExtResource("10_htxhm")
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xi6im"]
-texture = ExtResource("11_jq2sk")
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_toed4"]
-texture = ExtResource("12_4k2k6")
-0:0/0 = 0
-0:0/0/texture_origin = Vector2i(0, 5)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xjnpa"]
-texture = ExtResource("13_0rl1p")
-0:0/0 = 0
-0:0/0/texture_origin = Vector2i(0, 3)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g8a71"]
-texture = ExtResource("14_ok6jj")
-0:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_k7e5q"]
-texture = ExtResource("15_facbu")
-0:0/0 = 0
-
-[sub_resource type="TileSet" id="TileSet_wnkbs"]
-sources/0 = SubResource("TileSetAtlasSource_4kgpq")
-sources/1 = SubResource("TileSetAtlasSource_ghuou")
-sources/2 = SubResource("TileSetAtlasSource_uunom")
-sources/3 = SubResource("TileSetAtlasSource_xi6im")
-sources/4 = SubResource("TileSetAtlasSource_toed4")
-sources/5 = SubResource("TileSetAtlasSource_xjnpa")
-sources/6 = SubResource("TileSetAtlasSource_g8a71")
-sources/7 = SubResource("TileSetAtlasSource_k7e5q")
-
 [node name="Main" type="Node2D"]
 script = ExtResource("1_d13ii")
 
@@ -121,688 +80,878 @@ tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAQAAAAAAAAACAAAAAAAAAAA
 tile_set = SubResource("TileSet_qnost")
 
 [node name="Crops" type="TileMapLayer" parent="."]
-tile_set = SubResource("TileSet_wnkbs")
+tile_set = ExtResource("8_a6jrf")
 
 [node name="Objects" type="Node2D" parent="."]
 y_sort_enabled = true
 
-[node name="Workshop" parent="Objects" instance=ExtResource("90_wkshp")]
+[node name="Workshop" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("90_wkshp")]
 position = Vector2(256, 96)
+script = ExtResource("10_xuqvo")
+kind = "workshop"
+size = Vector2i(3, 3)
+recipes = Array[ExtResource("11_qsp4k")]([ExtResource("12_kq58d")])
 
-[node name="TaskBoard" parent="Objects" instance=ExtResource("91_board")]
+[node name="TaskBoard" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("91_board")]
 position = Vector2(320, 96)
+script = ExtResource("10_xuqvo")
+kind = "board"
+size = Vector2i(2, 2)
 
-[node name="Shop" parent="Objects" instance=ExtResource("18_h8e4i")]
+[node name="Shop" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("18_h8e4i")]
 position = Vector2(192, 96)
+script = ExtResource("10_xuqvo")
+kind = "shop"
+size = Vector2i(3, 3)
+shop_items = Array[ExtResource("15_seu75")]([ExtResource("16_htxhm"), ExtResource("17_jq2sk"), ExtResource("18_4k2k6"), ExtResource("19_0rl1p"), ExtResource("20_ok6jj"), ExtResource("21_facbu"), ExtResource("22_b1qrp")])
 
-[node name="Tree" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree2" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree2" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(16, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree3" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree3" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(32, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree4" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree4" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(48, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree5" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree5" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(64, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree6" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree6" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(80, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree7" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree7" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(96, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree8" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree8" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(112, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree9" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree9" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(128, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree10" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree10" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(144, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree11" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree11" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(160, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree12" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree12" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(176, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree13" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree13" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(192, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree14" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree14" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(208, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree15" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree15" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(224, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree16" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree16" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(240, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree17" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree17" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(256, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree18" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree18" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(272, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree19" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree19" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(288, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree20" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree20" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(304, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree21" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree21" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(320, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree22" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree22" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(336, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree23" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree23" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(352, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree24" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree24" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(368, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree25" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree25" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(384, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree26" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree26" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(400, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree27" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree27" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(416, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree28" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree28" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(432, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree29" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree29" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(448, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree30" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree30" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(464, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree31" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree31" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(480, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree32" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree32" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(496, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree33" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree33" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(512, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree34" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree34" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(528, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree35" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree35" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(544, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree36" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree36" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(560, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree37" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree37" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(576, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree38" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree38" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(592, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree39" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree39" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(608, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree40" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree40" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 16)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree41" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree41" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 32)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree42" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree42" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 32)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree43" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree43" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 48)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree44" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree44" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(384, 48)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree45" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree45" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(528, 48)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree46" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree46" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 48)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree47" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree47" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 64)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree48" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree48" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 64)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree49" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree49" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 80)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree50" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree50" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(448, 80)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree51" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree51" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(528, 80)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree52" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree52" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(560, 80)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree53" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree53" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(608, 80)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree54" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree54" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 80)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree55" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree55" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 96)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree56" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree56" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(608, 96)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree57" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree57" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 96)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree58" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree58" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 112)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree59" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree59" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(352, 112)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree60" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree60" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(400, 112)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree61" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree61" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(592, 112)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree62" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree62" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 112)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree63" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree63" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 128)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree64" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree64" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(352, 128)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree65" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree65" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(608, 128)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree66" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree66" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 128)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree67" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree67" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 144)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree68" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree68" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(512, 144)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree69" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree69" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 144)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree70" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree70" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 160)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree71" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree71" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(496, 160)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree72" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree72" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(608, 160)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree73" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree73" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 160)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree74" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree74" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 176)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree75" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree75" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(464, 176)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree76" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree76" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(576, 176)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree77" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree77" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 176)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree78" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree78" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 192)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree79" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree79" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(560, 192)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree80" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree80" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 192)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree81" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree81" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 208)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree82" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree82" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 208)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree83" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree83" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 224)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree84" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree84" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(448, 224)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree85" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree85" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 224)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree86" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree86" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 240)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree87" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree87" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(176, 240)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree88" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree88" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(528, 240)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree89" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree89" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 240)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree90" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree90" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 256)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree91" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree91" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(368, 256)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree92" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree92" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(400, 256)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree93" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree93" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 256)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree94" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree94" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 272)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree95" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree95" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(16, 272)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree96" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree96" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(112, 272)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree97" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree97" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(176, 272)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree98" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree98" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(272, 272)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree99" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree99" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(416, 272)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree100" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree100" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 272)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree101" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree101" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 288)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree102" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree102" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(416, 288)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree103" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree103" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 288)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree104" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree104" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 304)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree105" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree105" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(128, 304)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree106" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree106" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 304)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree107" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree107" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 320)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree108" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree108" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(32, 320)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree109" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree109" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(592, 320)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree110" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree110" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 320)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree111" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree111" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 336)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree112" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree112" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(192, 336)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree113" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree113" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(288, 336)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree114" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree114" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 336)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree115" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree115" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 352)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree116" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree116" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(112, 352)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree117" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree117" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(208, 352)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree118" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree118" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(576, 352)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree119" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree119" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(592, 352)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree120" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree120" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 352)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree121" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree121" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 368)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree122" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree122" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(176, 368)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree123" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree123" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(304, 368)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree124" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree124" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(336, 368)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree125" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree125" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 368)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree126" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree126" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 384)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree127" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree127" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(112, 384)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree128" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree128" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(224, 384)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree129" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree129" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 384)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree130" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree130" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 400)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree131" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree131" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(192, 400)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree132" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree132" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(288, 400)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree133" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree133" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 400)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree134" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree134" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 416)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree135" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree135" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(480, 416)
+script = ExtResource("10_xuqvo")
 
-[node name="Tree136" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree136" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 416)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree137" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree137" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 432)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree138" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree138" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 432)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree139" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree139" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(0, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree140" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree140" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(16, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree141" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree141" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(32, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree142" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree142" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(48, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree143" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree143" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(64, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree144" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree144" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(80, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree145" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree145" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(96, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree146" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree146" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(112, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree147" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree147" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(128, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree148" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree148" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(144, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree149" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree149" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(160, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree150" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree150" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(176, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree151" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree151" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(192, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree152" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree152" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(208, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree153" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree153" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(224, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree154" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree154" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(240, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree155" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree155" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(256, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree156" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree156" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(272, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree157" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree157" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(288, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree158" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree158" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(304, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree159" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree159" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(320, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree160" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree160" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(336, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree161" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree161" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(352, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree162" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree162" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(368, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree163" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree163" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(384, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree164" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree164" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(400, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree165" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree165" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(416, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree166" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree166" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(432, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree167" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree167" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(448, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree168" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree168" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(464, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree169" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree169" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(480, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree170" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree170" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(496, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree171" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree171" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(512, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree172" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree172" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(528, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree173" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree173" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(544, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree174" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree174" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(560, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree175" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree175" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(576, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree176" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree176" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(592, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree177" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree177" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(608, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Tree178" parent="Objects" instance=ExtResource("19_4lmeg")]
+[node name="Tree178" type="Node2D" parent="Objects" groups=["obstacle"] instance=ExtResource("19_4lmeg")]
 position = Vector2(624, 448)
+script = ExtResource("10_xuqvo")
 choppable = false
 
-[node name="Player" parent="Objects" instance=ExtResource("20_0cp0l")]
+[node name="Player" type="CharacterBody2D" parent="Objects" instance=ExtResource("20_0cp0l")]
 position = Vector2(136, 144)
+script = ExtResource("25_come4")
 wobble_speed = 30.0
 
 [node name="Cursor" type="Node2D" parent="."]
