@@ -10,21 +10,9 @@ env:
   GODOT_VERSION: "4.5-stable"
 
 jobs:
-  export:
-    name: Export (${{ matrix.preset }})
+  build:
+    name: Build Web
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - preset: Web
-            output: build/web/index.html
-            artifact: little-farm-web
-            artifact_path: build/web
-          - preset: Windows Desktop
-            output: build/windows/LittleFarm.exe
-            artifact: little-farm-windows
-            artifact_path: build/windows
     steps:
       - uses: actions/checkout@v4
 
@@ -57,35 +45,30 @@ jobs:
       - name: Import project
         run: godot --headless --import || true
 
-      - name: Export
+      - name: Export Web
         run: |
-          mkdir -p "$(dirname '${{ matrix.output }}')"
-          godot --headless --export-release "${{ matrix.preset }}" "${{ matrix.output }}"
+          mkdir -p build/web
+          godot --headless --export-release "Web" build/web/index.html
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: ${{ matrix.artifact }}
-          path: ${{ matrix.artifact_path }}
-          if-no-files-found: error
+          path: build/web
 
-  deploy-web:
-    name: Deploy Web build to GitHub Pages
-    needs: export
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: little-farm-web
-          path: site
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
       - id: deployment
         uses: actions/deploy-pages@v4
